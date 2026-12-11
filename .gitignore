@@ -1,0 +1,35 @@
+# Python / môi trường
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+.pytest_cache/
+.env
+
+# Dữ liệu: không commit (dung lượng lớn, giấy phép dataset)
+data/
+*.mp4
+*.avi
+*.pkl
+*.npz
+*.npy
+
+# Kết quả chạy
+runs/
+runs_cpu/
+results/
+results_smoke/
+*_inspect.txt
+
+# Trọng số mô hình, crash dump
+*.pt
+dumps/
+*.dmp
+
+# Cấu hình riêng trên máy
+.claude/
+
+# File nén
+*.zip
+*.rar
+*.7z

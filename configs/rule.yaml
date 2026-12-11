@@ -1,0 +1,8 @@
+_base_: base.yaml
+model:
+  name: rule
+# Lưới tìm ngưỡng cho baseline luật (scripts/tune_rule.py), chọn trên validation
+rule_search:
+# Ngưỡng xác suất được quét riêng cho từng cặp, nên chỉ TỈ LỆ th_vy/th_angle là bậc tự do thực sự.
+  th_vy: [0.1, 0.2, 0.3, 0.5, 0.7, 1.0]
+  th_angle: [0.1, 0.15, 0.2, 0.25, 0.3, 0.4]

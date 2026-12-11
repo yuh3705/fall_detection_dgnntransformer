@@ -1,0 +1,24 @@
+# Ánh xạ nhãn SAFER-Activities (phần không xe lăn) -> ngã / bỏ qua / ADL.
+# Adapter `safer` đã gán lại nhãn THEO NGỮ CẢNH trước khi tới đây (src/falldet/data/adapters.py):
+#   unstable ngay trước fall          -> unstable_pre_fall
+#   lie_down / lying_down / sit_floor / bend ngay sau fall -> post_fall_<nhãn>
+# Lý do từng quyết định: docs/label_mapping.md
+
+fall:
+  - fall
+
+ignore:
+  - unstable_pre_fall      # mất thăng bằng dẫn tới ngã: cảnh báo sớm ở đây không nên bị tính là sai
+  - post_fall_lie_down     # trạng thái sau ngã
+  - post_fall_lying_down
+  - post_fall_sit_floor
+  - post_fall_bend
+  - mistake                # đoạn quay hỏng
+
+# Mọi lớp khác là ADL, gồm cả:
+#   unstable (vấp rồi đứng vững) -> ADL khó, cảnh báo ở đây là cảnh báo giả
+#   lying_down, lie_down, sit_floor khi KHÔNG đi sau fall -> chủ động nằm/ngồi sàn
+#   getting_up, walk_cane, walk_walker, *_tremor ...
+
+unlabeled: ignore          # CSV không phủ toàn bộ video (vd. nhãn bắt đầu từ giây 26,9): phần trống bị bỏ qua
+merge_gap_s: 0.5

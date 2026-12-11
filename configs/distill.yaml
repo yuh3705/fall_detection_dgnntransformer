@@ -1,0 +1,6 @@
+# E6: TCN chưng cất từ ensemble 3 TCN + 3 GCN của E1 (docs/improvement_distill.md)
+_base_: tcn.yaml
+distill:
+  teachers: [runs/e1_tcn_s0, runs/e1_tcn_s1, runs/e1_tcn_s2, runs/e1_gcn_s0, runs/e1_gcn_s1, runs/e1_gcn_s2]
+  alpha: 0.5
+  temperature: 2.0

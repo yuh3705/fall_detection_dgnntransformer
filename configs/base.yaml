@@ -1,0 +1,93 @@
+# Cấu hình gốc. Các file khác kế thừa qua `_base_` và chỉ ghi phần khác biệt.
+# Ghi đè từ dòng lệnh: --set train.seed=1 model.tcn.channels=128
+
+paths:
+  processed_dir: data/processed   # videos.csv, segments.csv, splits.csv cho từng dataset
+  pose_dir: data/pose             # cache pose .npz
+  runs_dir: runs                  # kết quả mỗi lần chạy
+
+data:
+  train_dataset: safer            # đổi thành "synth" để chạy thử
+  train_cameras: null             # null = mọi góc; [d04] = chỉ train (và early stopping) trên một góc
+  label_map: configs/label_map.yaml
+  fps: 15                         # tần số sau resample
+  window: 30                      # 2 giây lịch sử
+  train_stride: 3                 # bước trượt cửa sổ khi train (0,2 giây)
+  neg_ratio: 10                   # tối đa 10 cửa sổ ADL / 1 cửa sổ ngã mỗi epoch; 0 = dùng tất cả
+
+features:
+  use_global: true                # 6 đặc trưng toàn thân (ablation E3 tắt cái này)
+
+model:
+  name: tcn                       # rule | tcn | gcn
+  rule:
+    th_vy: 0.5                    # vận tốc hạ hông (chiều cao ảnh / giây)
+    th_angle: 0.33                # góc thân / pi (0.33 ~ 60 độ)
+    vy_horizon_s: 1.0
+  tcn:
+    channels: 64
+    kernel: 3
+    dilations: [1, 2, 4, 8]
+    dropout: 0.2
+  gcn:
+    channels: [64, 64, 128]
+    temporal_kernel: 5
+    dropout: 0.2
+  dgnn:                           # E7: DGNN từng khung + mô-đun thời gian (name: dgnn_lstm | dgnn_tf)
+    channels: [16, 32, 64]
+    embed: 64
+    dropout: 0.2
+    lstm_hidden: 64
+    lstm_layers: 2
+    tf_layers: 2
+    tf_heads: 4
+    tf_ff: 128
+
+train:
+  seed: 0
+  epochs: 50
+  batch_size: 256
+  lr: 0.001
+  weight_decay: 0.0001
+  patience: 8                     # early stopping theo PR-AUC validation
+  num_workers: 0                  # Windows: worker > 0 phải sao chép toàn bộ dữ liệu sang tiến trình con
+  device: auto                    # auto | cpu | cuda | mps
+
+augment:
+  hflip: 0.5
+  noise_std: 0.01
+  joint_drop: 0.05
+  seq_drop: 0.0                   # xác suất một cửa sổ bị mất pose cả đoạn liên tiếp (E5 dùng 0.3)
+  seq_drop_len: [3, 20]           # độ dài đoạn mất, frame (0,2–1,3 s)
+  seq_drop_tail: 0.7              # tỷ lệ đoạn mất kéo đến hết cửa sổ (như lúc ngã rồi mất người)
+
+distill:                          # E6: chưng cất tri thức (chỉ lúc train); teachers rỗng = tắt
+  teachers: []                    # thư mục run của các thầy, vd [runs/e1_tcn_s0, runs/e1_gcn_s0]
+  alpha: 0.5                      # trọng số mất mát chưng cất
+  temperature: 2.0
+
+inference:
+  stride: 3                       # cập nhật dự đoán mỗi 3 frame = 0,2 giây
+  batch_size: 1024
+
+postprocess:
+  k: 3                            # cảnh báo khi >= k trong n lần cập nhật gần nhất vượt ngưỡng
+  n: 5
+  cooldown_s: 10
+
+eval:
+  tolerance_s: 2.0                # cửa sổ hợp lệ = [bắt đầu ngã, kết thúc ngã + 2 giây]
+  max_fa_per_hour: 1.0            # ràng buộc khi chọn ngưỡng trên validation
+  thresholds: {start: 0.05, stop: 0.95, step: 0.05, extra: [0.96, 0.97, 0.98, 0.99, 0.995]}  # đuôi mịn: FA/h thấp cần ngưỡng cao
+
+pose:
+  model: yolo26n-pose.pt          # có thể đổi sang yolo26s-pose.pt hoặc yolo11n-pose.pt
+  conf: 0.25
+  imgsz: 640
+  device: null                    # null = Ultralytics tự chọn
+
+demo:
+  camera: 0
+  low_conf: 0.3                   # confidence trung bình thấp hơn mức này => pose kém
+  low_quality_s: 2.0              # pose kém liên tục quá 2 giây => trạng thái "quan sát không đủ tin cậy"
+  log: runs/demo_alerts.csv

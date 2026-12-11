@@ -1,0 +1,9 @@
+# Chạy thử nhanh trên dữ liệu tổng hợp (không dùng cho báo cáo).
+_base_: base.yaml
+data:
+  train_dataset: synth
+  label_map: configs/label_map_synth.yaml
+train:
+  epochs: 5
+  patience: 3
+  num_workers: 0

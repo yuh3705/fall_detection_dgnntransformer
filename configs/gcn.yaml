@@ -1,0 +1,5 @@
+_base_: base.yaml
+model:
+  name: gcn
+train:
+  batch_size: 128
