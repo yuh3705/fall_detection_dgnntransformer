@@ -1,6 +1,6 @@
 \subsection{Kiến trúc tổng thể}
 
-Hình~\ref{fig:pipeline} mô tả luồng dữ liệu. Cùng một bộ hàm được dùng cho cả chế độ offline (huấn luyện, đánh giá) và chế độ trực tuyến (demo, web app), nên kết quả đánh giá offline phản ánh đúng hành vi khi chạy thật.
+Hình~\ref{fig:pipeline} mô tả luồng xử lý. Cùng một bộ hàm được dùng cho cả chế độ offline (huấn luyện, đánh giá) và chế độ trực tuyến (web app), nên kết quả đánh giá offline phản ánh đúng hành vi khi chạy thật.
 
 \begin{figure}[H]
 \centering
@@ -21,28 +21,27 @@ Hình~\ref{fig:pipeline} mô tả luồng dữ liệu. Cùng một bộ hàm đ�
 \draw[a] (v) -- (p); \draw[a] (p) -- (r); \draw[a] (r) -- (f); \draw[a] (f) -- (x);
 \draw[a] (x) -- (w); \draw[a] (w) -- (net); \draw[a] (net) -- node[above, font=\scriptsize]{$p_t$} (pp); \draw[a] (pp) -- (al);
 \end{tikzpicture}
-\caption{Pipeline phát hiện ngã nhân quả. Khối đỏ là phần được so sánh trong bài tập lớn.}
+\caption{Pipeline phát hiện ngã nhân quả. Khối đỏ là mô hình học sâu.}
 \label{fig:pipeline}
 \end{figure}
 
 \subsection{Tiền xử lý và đặc trưng}
 
-\textbf{Resample nhân quả.} Video gốc có tần số khác nhau (25–30 khung/s) được đưa về 15 khung/s: tại mỗi mốc $k/15$ giây lấy khung gần nhất không vượt qua mốc đó, không nội suy (nội suy cần khung tương lai).
+\begin{itemize}
+  \item \textbf{Đồng bộ tần số:} video gốc có 25–30 khung/s được đưa về 15 khung/s. Tại mỗi mốc thời gian, hệ thống lấy khung gần nhất không vượt quá mốc đó và không nội suy, vì nội suy cần khung tương lai.
+  \item \textbf{Điền khớp thiếu:} khớp có độ tin cậy dưới 0,05, hoặc khung không phát hiện được người, được thay bằng vị trí quan sát gần nhất trong quá khứ. Độ tin cậy của khớp đó đặt về 0 để mô hình biết đây là giá trị điền.
+  \item \textbf{Đặc trưng khớp} ($17 \times 3$): tọa độ của khớp so với tâm hông, chia cho tỉ lệ cơ thể, kèm theo độ tin cậy:
+  \begin{equation}
+  \mathbf{r}_j = \frac{\mathbf{p}_j - \mathbf{p}_{\text{hông}}}{s},\qquad
+  s = \max\big(\lVert \mathbf{p}_{\text{vai}} - \mathbf{p}_{\text{hông}} \rVert,\ 0{,}25\, h_{\text{bbox}}\big).
+  \end{equation}
+  Chặn dưới $0{,}25\,h_{\text{bbox}}$ tránh chia cho số rất nhỏ khi người nằm ngang.
+  \item \textbf{Đặc trưng toàn thân} (6 giá trị): vị trí tâm hông trong ảnh, vận tốc hông (sai phân lùi), góc nghiêng của thân so với phương đứng và tỉ lệ rộng/cao của khung bao.
+\end{itemize}
 
-\textbf{Điền khớp thiếu.} Khớp có độ tin cậy $< 0{,}05$ hoặc khung không phát hiện người được thay bằng \emph{vị trí quan sát gần nhất trong quá khứ}, độ tin cậy đặt về 0 để mô hình biết đó là giá trị điền.
+\subsection{Mô hình DGNN + mô-đun thời gian}
 
-\textbf{Đặc trưng khớp} $(17 \times 3)$: tọa độ tương đối so với tâm hông, chia cho tỉ lệ cơ thể, kèm độ tin cậy:
-\begin{equation}
-\mathbf{r}_j = \mathrm{clip}\!\left(\frac{\mathbf{p}_j - \mathbf{p}_{\text{hông}}}{s},\ -5,\ 5\right),\qquad
-s = \max\big(\lVert \mathbf{p}_{\text{vai}} - \mathbf{p}_{\text{hông}} \rVert,\ 0{,}25\, h_{\text{bbox}}\big).
-\end{equation}
-Chặn dưới $0{,}25\,h_{\text{bbox}}$ tránh chia cho số rất nhỏ khi người nằm ngang (thân gần như song song với phương nhìn).
-
-\textbf{Đặc trưng toàn thân} (6 giá trị): tọa độ tâm hông trong ảnh $(x, y)$; vận tốc hông $(v_x, v_y) = (\mathbf{p}_t - \mathbf{p}_{t-1}) \cdot 15$ (sai phân lùi); góc thân $\alpha = \mathrm{atan2}(|\Delta x|, -\Delta y)/\pi$ (0: đứng thẳng, 0,5: nằm ngang); $\log(\text{rộng}/\text{cao})$ của khung bao.
-
-\subsection{Kiến trúc DGNN + mô-đun thời gian}
-
-Hình~\ref{fig:arch} và Bảng~\ref{tab:params} mô tả kiến trúc. Hai biến thể dùng chung toàn bộ phần không gian và đầu ra, \textbf{chỉ khác mô-đun thời gian}; số tham số chênh nhau khoảng 2\%.
+Hình~\ref{fig:arch} mô tả kiến trúc mô hình chính. DGNN gồm 3 khối như phương trình \eqref{eq:dgnn-e}–\eqref{eq:dgnn-v}, xử lý \emph{từng khung độc lập} trên cây xương 16 cạnh có gốc ở hông. Vector của mỗi khung gồm trung bình đặc trưng các đỉnh nối với trung bình đặc trưng các cạnh, sau đó được ghép với đặc trưng toàn thân và chiếu về $d = 64$ chiều. Mô-đun thời gian là LSTM hai lớp hoặc Transformer hai lớp có mặt nạ nhân quả. Hai biến thể chỉ khác nhau ở mô-đun này và có số tham số gần bằng nhau (\NumParamsLSTM{} và \NumParamsTF{}). Dự đoán lấy ở bước cuối của cửa sổ. Bộ kiểm thử \texttt{tests/test\_causality.py} thay toàn bộ dữ liệu sau thời điểm $t$ bằng nhiễu và xác nhận rằng dự đoán tại mọi thời điểm không quá $t$ không đổi, với mọi mô hình.
 
 \begin{figure}[H]
 \centering
@@ -69,38 +68,17 @@ Hình~\ref{fig:arch} và Bảng~\ref{tab:params} mô tả kiến trúc. Hai bi�
 \label{fig:arch}
 \end{figure}
 
-\begin{table}[H]
-\centering
-\caption{Số tham số theo thành phần.}
-\label{tab:params}
-\begin{tabular}{@{}lrr@{}}
-\toprule
-Thành phần & DGNN + LSTM & DGNN + Transformer \\
-\midrule
-DGNN từng khung (3 khối) & 28.928 & 28.928 \\
-Chiếu về $d = 64$ (Linear + LayerNorm) & 8.768 & 8.768 \\
-Mô-đun thời gian & 66.560 & 68.992 \\
-\quad \textit{trong đó mã hóa vị trí / LayerNorm cuối} & – & 1.920 / 128 \\
-Đầu ra (Linear) & 65 & 65 \\
-\midrule
-\textbf{Tổng} & \textbf{104.321} & \textbf{106.753} \\
-\bottomrule
-\end{tabular}
-\end{table}
+\subsection{Hậu xử lý cảnh báo}
 
-Chi tiết mỗi khối DGNN: phương trình \eqref{eq:dgnn-e}–\eqref{eq:dgnn-v} với $h_e, h_v$ = Linear $\to$ LayerNorm $\to$ ReLU, cộng nối tắt (qua Linear khi số kênh đổi). Cây xương có hướng gồm 16 cạnh, gốc ở hông trái: hông trái $\to$ hông phải, vai trái, gối trái; hông phải $\to$ vai phải, gối phải; vai $\to$ khuỷu $\to$ cổ tay; vai trái $\to$ mũi $\to$ mắt $\to$ tai; gối $\to$ mắt cá. Đặc trưng cạnh ban đầu gồm vector xương và độ tin cậy nhỏ hơn của hai đầu mút. Vector khung là trung bình các đỉnh nối với trung bình các cạnh.
-
-\textbf{Tính nhân quả.} DGNN không trộn thời gian; LSTM một chiều; Transformer dùng mặt nạ \eqref{eq:attn}; dự đoán lấy ở bước cuối của cửa sổ chỉ chứa quá khứ. Bộ kiểm thử \texttt{tests/test\_causality.py} thay toàn bộ dữ liệu sau thời điểm $t$ bằng nhiễu và xác nhận dự đoán tại mọi thời điểm $\le t$ không đổi, cho mọi mô hình.
+Xác suất ngã $p_t$ được cập nhật mỗi 0,2 giây. Hệ thống chỉ phát cảnh báo khi ít nhất \textbf{3 trong 5} lần cập nhật gần nhất (khoảng 1 giây) vượt ngưỡng, nhờ đó lọc được các đỉnh xác suất lẻ. Sau mỗi cảnh báo có \textbf{thời gian khóa 10 giây}, để một lần ngã chỉ sinh một cảnh báo. Đổi lại, độ trễ tăng thêm khoảng 0,4 giây.
 
 \subsection{Huấn luyện}
 
-\textbf{Tạo mẫu.} Trên mỗi video, cửa sổ 30 khung kết thúc tại các khung $0, 3, 6, \ldots$ (bước 0,2 giây; đầu video lặp khung đầu). Nhãn cửa sổ là nhãn của khung cuối; cửa sổ có khung cuối thuộc vùng bỏ qua bị loại. Tập train có \NumTrainPos{} cửa sổ ngã và \NumTrainNeg{} cửa sổ ADL; mỗi epoch giữ mọi cửa sổ ngã và lấy ngẫu nhiên tối đa 10 lần số đó cửa sổ ADL (tập ADL đổi mỗi epoch).
-
-\textbf{Tăng cường dữ liệu} (chỉ khi train): lật ngang có hoán đổi khớp trái/phải và đổi dấu $x$, $v_x$ (xác suất 0,5); nhiễu Gauss $\sigma = 0{,}01$ trên tọa độ; đặt độ tin cậy về 0 cho 5\% khớp ngẫu nhiên. Không xoay ảnh vì phép xoay làm mất hướng trọng lực, đúng tín hiệu phân biệt nằm với ngã.
+Trên mỗi video, hệ thống tạo các cửa sổ 30 khung (2 giây), cứ 3 khung (0,2 giây) một cửa sổ. Nhãn của cửa sổ là nhãn của khung cuối. Tập train có \NumTrainPos{} cửa sổ ngã và \NumTrainNeg{} cửa sổ ADL. Để cân bằng, mỗi epoch giữ mọi cửa sổ ngã và lấy ngẫu nhiên số cửa sổ ADL gấp 10 lần. \textbf{Tăng cường dữ liệu} gồm lật ngang (hoán đổi khớp trái và phải), thêm nhiễu Gauss vào tọa độ và xóa ngẫu nhiên 5\% số khớp để mô phỏng mất pose. Nhóm không xoay ảnh, vì phép xoay làm mất hướng trọng lực, vốn là tín hiệu giúp phân biệt nằm với ngã. Bảng~\ref{tab:hparams} liệt kê các siêu tham số.
 
 \begin{table}[H]
 \centering
-\caption{Siêu tham số (giống nhau cho hai biến thể; cố định trước, không dò lưới).}
+\caption{Siêu tham số huấn luyện, dùng chung cho mọi mô hình học sâu (riêng ST-GCN dùng batch 128), cố định trước và không dò lưới.}
 \label{tab:hparams}
 \begin{tabular}{@{}ll@{\hspace{1.2cm}}ll@{}}
 \toprule
@@ -117,43 +95,13 @@ Hậu xử lý & 3-trong-5, khóa 10 s & Dung sai sự kiện & 2 s \\
 \end{tabular}
 \end{table}
 
-\subsection{Suy luận trực tuyến và web app}\label{sec:webapp}
+\subsection{Web app và môi trường chạy}\label{sec:webapp}
 
-Khi chạy trên video hoặc camera, hệ thống lấy mẫu 15 khung/s theo thời gian thực, chạy YOLO-Pose, điền khớp thiếu trực tuyến, và cứ 3 mẫu tính một xác suất trên 30 mẫu gần nhất rồi đưa qua bộ hậu xử lý. Web app (\texttt{scripts/webapp.py}, chỉ dùng thư viện chuẩn của Python, video truyền dạng MJPEG) cho phép chọn video có nhãn (Le2i, URFD, SAFER), tải video lên hoặc mở camera; giao diện hiển thị khung xương, đồ thị xác suất theo thời gian, ngưỡng, các cảnh báo và nhãn thật nếu có. Nút thắt tốc độ là ước lượng tư thế (khoảng 40~ms/khung trên CPU); mô hình ngã chỉ tốn vài mili-giây (Mục~\ref{sec:tocdo}).
+Web app (\texttt{scripts/webapp.py}) chạy toàn bộ pipeline trực tuyến trên video có nhãn, video tải lên hoặc camera. Giao diện hiển thị khung xương, đồ thị xác suất ngã theo thời gian, ngưỡng, các cảnh báo và nhãn thật nếu có (Hình~\ref{fig:webapp}). Mọi thí nghiệm chạy trên một máy với GPU NVIDIA RTX 3060 12~GB, CPU Ryzen 5 5600X, Python 3.10 và PyTorch \cite{paszke2019pytorch}; mỗi epoch của mô hình DGNN mất khoảng \EpochSec{} giây.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth]{images/webapp.png}
-\caption{Web app chạy DGNN + Transformer (seed 0) trên một clip ngã của URFD (phát 0,5$\times$): khung xương YOLO26n-Pose vẽ trên video, xác suất ngã theo thời gian và cảnh báo ở giây 3,4 ($p = 0{,}999$; 5/5 lần cập nhật gần nhất vượt ngưỡng 0,995).}
+\includegraphics[width=0.92\linewidth]{images/webapp.png}
+\caption{Web app trên một clip ngã của URFD: khung xương vẽ trên video, xác suất ngã theo thời gian và cảnh báo ở giây 3,4.}
 \label{fig:webapp}
 \end{figure}
-
-\subsection{Cấu trúc mã nguồn và kiểm thử}
-
-\begin{table}[H]
-\centering
-\caption{Các thành phần mã nguồn chính.}
-\label{tab:code}
-\small\begin{tabularx}{\linewidth}{@{}L{5.9cm}Y@{}}
-\toprule
-Tệp / thư mục & Vai trò \\
-\midrule
-\texttt{src/falldet/data/} & Định dạng dữ liệu chuẩn, ánh xạ nhãn, tạo cửa sổ và tăng cường \\
-\texttt{src/falldet/features.py} & Điền khớp thiếu, chuẩn hóa, đặc trưng toàn thân \\
-\texttt{src/falldet/models/} & Luật, TCN, ST-GCN, DGNN + LSTM/Transformer \\
-\texttt{src/falldet/postprocess.py},\newline\texttt{src/falldet/events.py} & Hậu xử lý; ghép sự kiện, recall, FA/h, độ trễ \\
-\texttt{scripts/train.py}, \texttt{predict.py},\newline\texttt{evaluate.py} & Huấn luyện; suy luận trên video dài; chọn/khóa ngưỡng và đánh giá \\
-\texttt{scripts/compare\_runs.py} & So sánh cặp hai họ mô hình, bootstrap theo người \\
-\texttt{scripts/attention\_e7.py},\newline\texttt{benchmark\_speed.py}, \texttt{benchmark\_pose.py} & Trích trọng số attention; đo tốc độ mô hình và ước lượng tư thế \\
-\texttt{report/nguon/hinh/ve\_hinh.py} & Sinh mọi bảng, hình và số liệu của báo cáo và slide từ \texttt{runs/}, \texttt{results/} \\
-\texttt{scripts/webapp.py},\newline\texttt{src/falldet/live.py} & Web app demo trực tuyến \\
-\texttt{tests/} & 29 kiểm thử (\texttt{pytest}), gồm 8 kiểm thử tính nhân quả \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\subsection{Môi trường chạy và tái lập}\label{sec:moitruong}
-
-Toàn bộ thí nghiệm trong báo cáo được chạy lại trên một máy: GPU NVIDIA RTX 3060 12~GB, CPU AMD Ryzen 5 5600X, 16~GB RAM, Ubuntu (Linux 6.8), Python 3.10, PyTorch~2.14 (CUDA~13.0) \cite{paszke2019pytorch}. Ba seed của cùng một cấu hình chạy song song trên GPU; mỗi epoch DGNN mất khoảng \EpochSec{} giây.
-
-Trong quá trình chuẩn bị, nhóm phát hiện mô-đun \texttt{src/falldet/data/} bị thiếu trong bản mã nguồn (do dòng \texttt{data/} trong \texttt{.gitignore} vô tình bỏ qua mọi thư mục tên \texttt{data}). Mô-đun được viết lại theo đúng giao diện mà các script và kiểm thử sử dụng, rồi kiểm chứng bằng hai cách: (1) mọi kiểm thử liên quan đều qua, kể cả kiểm thử yêu cầu tăng cường “mất pose” khớp \emph{chính xác} với đặc trưng sinh ra lúc suy luận; (2) số lần ngã và số giờ ADL tính lại trên cả 6 tập đánh giá trùng khớp tuyệt đối với số liệu đã ghi trước đó (Bảng~\ref{tab:dulieu}). Ngoài ra nhóm sửa một lỗi của web app: lớp luồng (\texttt{threading.Thread}) ghi đè thuộc tính nội bộ \texttt{\_stop} khiến lần chuyển video thứ hai bị lỗi trên Python 3.10.

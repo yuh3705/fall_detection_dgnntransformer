@@ -1,32 +1,21 @@
-\subsection{Yêu cầu của một hệ thống phát hiện ngã dùng được}
+\subsection{Đặc điểm của bài toán}
 
-Phân tích yêu cầu thực tế cho thấy ba điểm khác biệt so với bài toán nhận dạng hành động thông thường:
-
+So với nhận dạng hành động trên các clip đã cắt sẵn, phát hiện ngã trong thực tế có ba khó khăn riêng. Chúng quyết định cách thiết kế và đánh giá hệ thống:
 \begin{enumerate}
-  \item \textbf{Nhân quả và trực tuyến.} Cảnh báo phải phát ra trong lúc video đang chạy. Mô hình không được nhìn khung tương lai, kể cả gián tiếp qua chuẩn hóa hay nội suy. Mọi bước trong pipeline (resample, điền khớp thiếu, đặc trưng vận tốc, mô hình) đều được thiết kế nhân quả và có kiểm thử tự động.
-  \item \textbf{Video dài, chưa cắt.} Phần lớn thời gian người dùng chỉ sinh hoạt bình thường (ADL: activities of daily living). Một mô hình có độ chính xác 99\% theo từng cửa sổ vẫn có thể sinh hàng chục cảnh báo giả mỗi giờ. Thước đo phải phản ánh trải nghiệm người dùng: \emph{bao nhiêu lần ngã được báo} và \emph{bao nhiêu cảnh báo giả mỗi giờ}.
-  \item \textbf{Mất cân bằng lớp và ADL khó.} Cửa sổ ngã chỉ chiếm khoảng 2\% dữ liệu. Các hoạt động như ngồi phịch xuống ghế, cúi nhặt đồ, chủ động nằm xuống sàn có chuyển động gần giống ngã và là nguồn cảnh báo giả chính.
+  \item \textbf{Nhân quả.} Mô hình không được nhìn các khung tương lai, kể cả gián tiếp qua nội suy hay chuẩn hóa. Mọi bước trong pipeline đều được thiết kế nhân quả và có kiểm thử tự động.
+  \item \textbf{Video dài, chưa cắt.} Phần lớn thời gian người dùng chỉ sinh hoạt bình thường (ADL, \emph{activities of daily living}). Một mô hình đúng 99\% số cửa sổ vẫn có thể sinh hàng chục cảnh báo giả mỗi giờ. Vì vậy cần đo theo sự kiện: có bao nhiêu lần ngã được báo và bao nhiêu cảnh báo giả mỗi giờ.
+  \item \textbf{Mất cân bằng lớp và ADL dễ nhầm.} Cửa sổ ngã chỉ chiếm khoảng 2\% dữ liệu. Trong khi đó, các động tác như ngồi phịch xuống ghế, cúi nhặt đồ hay chủ động nằm xuống sàn có chuyển động gần giống ngã.
 \end{enumerate}
 
 \subsection{Dữ liệu}
 
-\subsubsection{SAFER-Activities (dữ liệu chính)}
+Dữ liệu chính là \textbf{SAFER-Activities} \cite{lamsal2026safer}. Bộ này được quay trong phòng lab bằng 8 camera đặt cao nhìn chéo xuống (góc d01–d08) và có nhãn từng khung cho 36 lớp hoạt động, gồm ngã mô phỏng và nhiều ADL khó. Nhóm dùng 467 video không có xe lăn để huấn luyện và kiểm tra. Ngoài ra có 30 video quay tại nhà của 5 người khác, dùng làm tập \textbf{ngoài miền}. Khung xương 2D (17 khớp theo chuẩn COCO) lấy từ phần pose có sẵn của bộ dữ liệu.
 
-SAFER-Activities \cite{lamsal2026safer} là bộ dữ liệu ghi hình trong phòng lab với 8 camera đặt cao nhìn chéo xuống (d01–d08), có \textbf{nhãn theo từng khung} cho 36 lớp hoạt động, gồm ngã mô phỏng và nhiều ADL khó. Nhóm dùng phần không xe lăn: 467 video (mỗi video là một buổi quay nhìn từ một góc), cùng 30 video quay tại nhà của 5 người khác (6 góc camera) làm tập \textbf{ngoài miền}. Pose 2D (17 khớp COCO) lấy từ phần pose có sẵn của bộ dữ liệu, đã kiểm tra lại bằng mắt và chuyển về 15 khung/giây theo cách nhân quả.
-
-\subsubsection{Le2i và URFD (ngoài miền bổ sung)}
-
-Để kiểm tra khả năng tổng quát sang dữ liệu của nhóm tác giả khác, nhóm dùng thêm hai bộ dữ liệu công khai, với pose tự trích bằng YOLO26n-Pose:
-\begin{itemize}
-  \item \textbf{Le2i} \cite{charfi2013le2i}: 130 video có nhãn ở 4 cảnh (phòng cà phê, nhà), độ phân giải 320$\times$240, 99 lần ngã.
-  \item \textbf{URFD} \cite{kwolek2014urfd}: 70 chuỗi của camera 0 (30 ngã, 40 ADL, trong đó 16 chuỗi chủ động nằm xuống), clip rất ngắn (1,8–13 giây).
-\end{itemize}
-
-Bảng~\ref{tab:dulieu} tóm tắt các tập dùng trong báo cáo. Số lần ngã và giờ ADL được tính lại bằng chính mã đánh giá của nhóm.
+Để kiểm tra khả năng tổng quát sang dữ liệu của nhóm tác giả khác, nhóm dùng thêm hai bộ. \textbf{Le2i} \cite{charfi2013le2i} có 130 video với 99 lần ngã, độ phân giải thấp. \textbf{URFD} \cite{kwolek2014urfd} có 70 clip rất ngắn với 30 lần ngã. Khung xương của hai bộ này do nhóm tự trích bằng YOLO26n-Pose. Bảng~\ref{tab:dulieu} tóm tắt các tập.
 
 \begin{table}[H]
 \centering
-\caption{Các tập dữ liệu. “Giờ ADL” là thời lượng dùng làm mẫu số của cảnh báo giả/giờ (đã trừ cửa sổ ngã và vùng bỏ qua).}
+\caption{Các tập dữ liệu. “Giờ ADL” là thời lượng sinh hoạt bình thường, dùng làm mẫu số khi tính số cảnh báo giả mỗi giờ.}
 \label{tab:dulieu}
 \begin{tabular}{@{}llrrrr@{}}
 \toprule
@@ -43,64 +32,27 @@ URFD & Ngoài miền & 70 & – & 30 & 0,09 \\
 \end{tabular}
 \end{table}
 
-\subsubsection{Ánh xạ nhãn}
+\subsection{Gán nhãn và chia dữ liệu}
 
-Mô hình học ba nhóm: \textbf{ngã} (1), \textbf{ADL} (0) và \textbf{bỏ qua} ($-1$). Nhãn gốc được gán lại \emph{theo ngữ cảnh} vì cùng một lớp có thể mang nghĩa khác nhau (Bảng~\ref{tab:nhan}).
-
-\begin{table}[H]
-\centering
-\caption{Quy tắc ánh xạ nhãn SAFER (cấu hình \texttt{configs/label\_map.yaml}).}
-\label{tab:nhan}
-\begin{tabularx}{\linewidth}{@{}L{3.2cm}L{3.2cm}lY@{}}
-\toprule
-Nhãn gốc & Điều kiện & Nhóm & Lý do \\
-\midrule
-\texttt{fall} & – & Ngã & Chuyển động ngã (khoảng 1 giây) \\
-\texttt{unstable} & Ngay trước \texttt{fall} & Bỏ qua & Mất thăng bằng dẫn tới ngã; báo sớm không nên bị phạt \\
-\texttt{unstable} & Không dẫn tới ngã & ADL & Vấp rồi đứng vững: ADL khó \\
-nằm/ngồi sàn/cúi & Ngay sau \texttt{fall} & Bỏ qua & Trạng thái sau ngã \\
-nằm/ngồi sàn/cúi & Chủ động & ADL & Cặp dễ nhầm với ngã \\
-Không có nhãn, quay hỏng & – & Bỏ qua & Không biết người đang làm gì \\
-Mọi lớp khác & – & ADL & Đi, đứng, ngồi, đứng dậy\ldots \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\subsection{Chia dữ liệu và chống rò rỉ}
-
+Mỗi khung được gán một trong ba nhãn: \textbf{ngã} (1), \textbf{ADL} (0) hoặc \textbf{bỏ qua} ($-1$). Khung có nhãn bỏ qua không được dùng khi huấn luyện và không được tính khi đánh giá. Nhãn gốc của SAFER được ánh xạ theo ngữ cảnh:
 \begin{itemize}
-  \item \textbf{Chia theo người}: mọi video và mọi góc camera của một người nằm trong cùng một tập. Nếu chia theo video hay cửa sổ, mô hình có thể nhớ dáng người cụ thể và cho kết quả cao giả tạo.
-  \item \textbf{Huấn luyện trên mọi góc camera}, vì nhiều góc nhìn giúp mô hình bền với góc lạ. Nghiên cứu trước của nhóm cho thấy cách này giảm cảnh báo giả khoảng 6 lần so với huấn luyện một góc.
-  \item \textbf{Chọn ngưỡng trên val mọi góc} (4,88 giờ ADL), vì val một góc chỉ có khoảng 0,6 giờ ADL, nên một cảnh báo giả đã là 1,6 cảnh báo/giờ.
-  \item \textbf{Báo cáo test chính trên một góc (d04)}: 8 góc quay cùng một lần ngã không phải 8 sự kiện độc lập; đếm trên một góc thì mỗi lần ngã chỉ được tính một lần.
-  \item Ngưỡng, $k$, $n$ được chọn \textbf{trên val rồi khóa}; tập test cùng miền và ngoài miền chỉ đọc lại ngưỡng đã khóa.
+  \item Đoạn mất thăng bằng ngay trước cú ngã và trạng thái nằm, ngồi trên sàn ngay sau cú ngã được \emph{bỏ qua}, để mô hình không bị phạt khi báo sớm hay báo muộn một chút.
+  \item Các động tác tương tự nhưng do chủ động (vấp rồi đứng vững, tự nằm xuống, ngồi xuống sàn) được gán \emph{ADL}. Đây chính là các mẫu khó mà mô hình phải học cách phân biệt với ngã.
+  \item Đoạn không có nhãn hoặc quay hỏng được bỏ qua.
 \end{itemize}
+
+Dữ liệu được chia \textbf{theo người}: mọi video và mọi góc quay của một người nằm trong cùng một tập, để mô hình không thể nhớ dáng người cụ thể. Mô hình học trên mọi góc camera. Ngưỡng quyết định được chọn trên tập val (mọi góc, 4,88 giờ ADL) rồi khóa lại, và tập test chỉ dùng ngưỡng đã khóa. Tập test chính chỉ lấy một góc (d04), vì 8 góc quay cùng một lần ngã không phải là 8 sự kiện độc lập.
 
 \subsection{Thước đo đánh giá}\label{sec:thuocdo}
 
-\subsubsection{Theo sự kiện}
-
-Với mỗi lần ngã $[s, e]$, cửa sổ hợp lệ là $[s,\ e + 2\text{ giây}]$. Duyệt các cảnh báo theo thời gian: cảnh báo đầu tiên rơi vào cửa sổ của một lần ngã chưa được ghép là \emph{đúng} (TP); cảnh báo tiếp theo trong cửa sổ đã ghép là \emph{lặp} (không tính); cảnh báo trong vùng bỏ qua không tính; còn lại là \emph{cảnh báo giả} (FA). Từ đó:
+\textbf{Theo sự kiện.} Giả sử một lần ngã bắt đầu ở thời điểm $s$ và kết thúc ở $e$. Cảnh báo đầu tiên rơi vào khoảng $[s,\ e + 2\,\text{giây}]$ được tính là phát hiện đúng (TP). Các cảnh báo tiếp theo trong khoảng đó, cũng như cảnh báo trong vùng bỏ qua, không được tính. Mọi cảnh báo khác là cảnh báo giả (FA). Khi đó:
 \begin{equation}
 \text{Recall} = \frac{\text{TP}}{\text{số lần ngã}}, \qquad
 \text{FA/h} = \frac{\text{số FA}}{\text{số giờ ADL}}, \qquad
-\text{Độ trễ} = t_{\text{cảnh báo}} - s .
+\text{Độ trễ} = t_{\text{cảnh báo}} - s ,
 \end{equation}
-Số giờ ADL bằng thời lượng video trừ hợp của các cửa sổ ngã và vùng bỏ qua. Vì tập test d04 chỉ có 1,14 giờ ADL (mỗi cảnh báo giả tương đương 0,88/giờ), báo cáo luôn ghi kèm \textbf{số cảnh báo giả tuyệt đối}.
+trong đó số giờ ADL là thời lượng video trừ đi các đoạn ngã và vùng bỏ qua. Tập test d04 chỉ có 1,14 giờ ADL, nên mỗi cảnh báo giả đã tương đương 0,88 FA/h. Vì vậy báo cáo ghi kèm số cảnh báo giả tuyệt đối.
 
-\subsubsection{Theo cửa sổ}
+\textbf{Theo cửa sổ.} PR-AUC (average precision) trên mọi cửa sổ có nhãn đo khả năng tách ngã khỏi không ngã mà \textbf{không phụ thuộc ngưỡng}. Với lớp dương hiếm, PR-AUC phản ánh chất lượng mô hình tốt hơn accuracy hay ROC-AUC \cite{saito2015pr,davis2006prroc}, và là thước đo ổn định nhất để so sánh các mô hình.
 
-PR-AUC (average precision) trên mọi cửa sổ có nhãn khác “bỏ qua” đo khả năng tách cửa sổ ngã và không ngã \textbf{không phụ thuộc ngưỡng}. Với lớp dương hiếm, PR-AUC phản ánh chất lượng mô hình tốt hơn ROC-AUC hay accuracy \cite{saito2015pr,davis2006prroc}. Đây là thước đo ổn định nhất để so sánh hai biến thể, vì các chỉ số theo sự kiện phụ thuộc vào ngưỡng được chọn trên val.
-
-\subsubsection{Chọn ngưỡng}
-
-Quét ngưỡng xác suất $\tau \in \{0{,}05; 0{,}10; \ldots; 0{,}95\} \cup \{0{,}96; 0{,}97; 0{,}98; 0{,}99; 0{,}995\}$ trên val; chọn $\tau$ có recall cao nhất trong số các ngưỡng có FA/h $\le 1$. Nếu không ngưỡng nào đạt, chọn ngưỡng có F1 theo sự kiện cao nhất (và ghi rõ khi xảy ra).
-
-\subsection{Khó khăn dự kiến}
-
-\begin{itemize}
-  \item \textbf{Khoảng cách miền}: phòng, người, góc camera khác nhau; camera nhà dân thường đặt khác camera lab.
-  \item \textbf{Mất pose lúc ngã}: khi người nằm ngang, nhỏ trong ảnh hoặc bị che, bộ ước lượng tư thế có thể mất người đúng lúc quan trọng nhất (Le2i: khoảng 22\% khung trong lúc ngã).
-  \item \textbf{Clip ngắn}: URFD có 25/30 clip bắt đầu ngã khi chưa đủ 2 giây lịch sử; mô hình nhân quả phải lặp khung đầu để đủ cửa sổ.
-  \item \textbf{Độ nhiễu thống kê}: số lần ngã trong tập test chính chỉ 134, nên một lần bỏ sót làm recall giảm 0,0075. Cần nhiều seed và khoảng tin cậy.
-\end{itemize}
+\textbf{Chọn ngưỡng.} Quét ngưỡng xác suất $\tau$ từ 0,05 đến 0,995 trên tập val, rồi chọn $\tau$ cho recall cao nhất trong số các ngưỡng có FA/h $\le 1$. Nếu không ngưỡng nào đạt điều kiện này, chọn ngưỡng có F1 theo sự kiện cao nhất.

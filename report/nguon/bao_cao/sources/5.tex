@@ -1,177 +1,108 @@
 \subsection{Thiết lập thí nghiệm}
 
 \begin{itemize}
-  \item \textbf{E7 (thí nghiệm chính):} DGNN + LSTM và DGNN + Transformer, mỗi biến thể \so{n-seeds} seed, cùng dữ liệu, cùng siêu tham số (Bảng~\ref{tab:hparams}).
-  \item \textbf{Mô hình tham chiếu:} luật thủ công (dò lưới 36 cặp tham số trên val), TCN nhân quả và ST-GCN nhân quả (mỗi mô hình 3 seed), cùng dữ liệu và cùng giao thức.
-  \item \textbf{Giao thức:} mỗi run chọn ngưỡng trên val (recall cao nhất với FA/h $\le 1$) rồi khóa ngưỡng cho test cùng miền (d04, mọi góc) và ba tập ngoài miền. Số liệu là trung bình $\pm$ độ lệch chuẩn qua seed; số từng seed ở Phụ lục~\ref{app:seed}.
+  \item \textbf{Mô hình:} DGNN + LSTM và DGNN + Transformer, mỗi mô hình huấn luyện với \so{n-seeds} seed. Các mô hình tham chiếu TCN và ST-GCN dùng 3 seed mỗi mô hình. Luật thủ công được dò lưới tham số trên tập val.
+  \item \textbf{Giao thức:} mọi mô hình dùng chung dữ liệu, đặc trưng, hậu xử lý và cách chọn ngưỡng (Mục~\ref{sec:thuocdo}). Số liệu là trung bình qua các seed. Độ lệch chuẩn được ghi ở các bảng chi tiết.
+  \item \textbf{Huấn luyện:} hai mô hình DGNN hội tụ nhanh và ổn định (Hình~\ref{fig:hoc}). PR-AUC trên val vượt 0,85 sau 4–8 epoch, đạt tốt nhất khoảng 0,89–0,91, và quá trình huấn luyện dừng sớm sau khoảng 30 epoch.
 \end{itemize}
 
-\subsection{Kết quả chính của E7}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{images/hoc_e7.pdf}
+\caption{PR-AUC trên val theo epoch của hai mô hình DGNN. Đường mảnh là từng seed, đường đậm là trung bình.}
+\label{fig:hoc}
+\end{figure}
+
+\subsection{So sánh các mô hình}
 
 \begin{table}[H]
 \centering
-\caption{DGNN + LSTM và DGNN + Transformer (trung bình $\pm$ độ lệch chuẩn qua \so{n-seeds} seed, ngưỡng khóa trên val). Cột cuối: FA/h, trong ngoặc là số cảnh báo giả trung bình; Le2i, URFD là clip ngắn nên chỉ ghi số cảnh báo giả.}
-\label{tab:e7}
-\resizebox{\linewidth}{!}{\input{generated/bang_e7.tex}}
+\caption{Kết quả của các mô hình (trung bình qua seed, ngưỡng khóa trên val). Cột d04: recall / số cảnh báo giả trên 1,14 giờ ADL. Cột tại nhà: recall / số cảnh báo giả mỗi giờ.}
+\label{tab:thamchieu}
+\resizebox{\linewidth}{!}{\input{generated/bang_thamchieu.tex}}
 \end{table}
 
-Bảng~\ref{tab:e7} cho thấy ba điểm:
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{images/prauc_tap.pdf}
+\caption{PR-AUC trên từng tập. Vạch ngang là trung bình, mỗi chấm là một seed.}
+\label{fig:prauc}
+\end{figure}
 
+Bảng~\ref{tab:thamchieu} và Hình~\ref{fig:prauc} cho thấy bốn điểm chính:
 \begin{enumerate}
-  \item \textbf{Trong miền, hai biến thể gần như trùng nhau.} PR-AUC cửa sổ trên test d04 là \so{lstm-d04-prauc} (LSTM) và \so{tf-d04-prauc} (Transformer); trên test mọi góc là \so{lstm-all-prauc} và \so{tf-all-prauc}. Ở ngưỡng khóa, recall d04 là \so{lstm-d04-recall-m} và \so{tf-d04-recall-m}, cảnh báo giả \so{lstm-d04-fah-m} và \so{tf-d04-fah-m} mỗi giờ. Mọi chênh lệch đều nhỏ hơn nhiều so với độ lệch chuẩn giữa các seed.
-  \item \textbf{Ngoài miền, Transformer nhỉnh hơn trên tập tại nhà và Le2i, nhưng không ổn định.} Tại nhà, Transformer có PR-AUC cao hơn (\so{tf-home-prauc-m} so với \so{lstm-home-prauc-m}), recall cao hơn (\so{tf-home-recall-m} so với \so{lstm-home-recall-m}) và ít cảnh báo giả hơn (\so{tf-home-fah-m} so với \so{lstm-home-fah-m} mỗi giờ); tuy vậy độ lệch chuẩn PR-AUC giữa các seed ở tập này (khoảng 0,04–0,05) xấp xỉ bằng chênh lệch. Trên Le2i, Transformer có PR-AUC cao hơn (\so{tf-le2i-prauc} so với \so{lstm-le2i-prauc}) nhưng cũng nhiều cảnh báo giả hơn. Trên URFD, vốn chỉ có 30 lần ngã trong các clip rất ngắn, thứ tự PR-AUC đảo lại.
-  \item \textbf{Chất lượng giảm mạnh khi ra ngoài miền với cả hai.} PR-AUC tại nhà chỉ còn khoảng 0,6 (so với 0,97 trong miền), và ngưỡng chọn trên val (FA/h $\le 1$) cho tới 17–22 cảnh báo giả mỗi giờ ở tập tại nhà: ngưỡng chọn trong miền không giữ được mức cảnh báo giả khi đổi môi trường.
+  \item \textbf{Học sâu vượt xa luật thủ công.} Trên test d04, luật thủ công chỉ đạt PR-AUC \so{rule-d04-prauc-m} và phát hiện \so{rule-d04-recall-m} số lần ngã. Luật chỉ bắt được những cú ngã có hông hạ rất nhanh và rõ.
+  \item \textbf{Trong miền, hệ thống hoạt động tốt và các mô hình học sâu gần như ngang nhau.} PR-AUC trên d04 nằm trong khoảng \so{lstm-d04-prauc-m}–\so{tcn-d04-prauc-m}. Các mô hình phát hiện khoảng 89–90\% số lần ngã, với độ trễ trung bình \so{tf-d04-lat-m}–\so{tcn-d04-lat-m} giây tính từ lúc bắt đầu ngã. TCN và ST-GCN nhỉnh hơn một chút và có ít cảnh báo giả hơn ở ngưỡng khóa.
+  \item \textbf{Ngoài miền, chất lượng giảm mạnh với mọi mô hình.} Trên tập quay tại nhà, PR-AUC của các mô hình học sâu chỉ còn \so{gcn-home-prauc-m}–\so{tf-home-prauc-m}, và ngưỡng chọn trong miền cho \so{gcn-home-fah-m}–\so{lstm-home-fah-m} cảnh báo giả mỗi giờ. Le2i giữ được mức khá (PR-AUC khoảng 0,85). URFD thấp nhất, vì clip rất ngắn: 25/30 lần ngã bắt đầu khi chưa có đủ 2 giây lịch sử.
+  \item \textbf{Không mô hình nào tốt nhất ở mọi tập.} Tại nhà, DGNN + Transformer (\so{tf-home-prauc-m}) và TCN (\so{tcn-home-prauc-m}) cao nhất. Trên URFD, ST-GCN cao vượt trội (\so{gcn-urfd-prauc-m}). Chênh lệch giữa các kiến trúc nhỏ hơn nhiều so với mức giảm khi đổi môi trường.
 \end{enumerate}
 
-\subsection{Đối chiếu tiêu chí đã chốt trước}
+\subsection{Đánh đổi giữa phát hiện và cảnh báo giả}
 
-\begin{table}[H]
-\centering
-\caption{Đối chiếu tiêu chí thành công chốt trước khi huấn luyện (Mục~1.4).}
-\label{tab:tieuchi}
-\input{generated/bang_tieuchi.tex}
-\end{table}
-
-Theo Bảng~\ref{tab:tieuchi}, tiêu chí T1 (trong miền) \textbf{\so{tieuchi-t1}} và tiêu chí T2 (ngoài miền) \textbf{\so{tieuchi-t2}}: ở cả bốn chỉ số, chênh lệch giữa hai biến thể nhỏ hơn độ lệch chuẩn giữa các seed. Theo đúng quy tắc chốt trước, \textbf{không có bằng chứng Transformer tốt hơn LSTM}. Cụ thể hơn:
-\begin{itemize}
-  \item Trong miền, hai điều kiện của T1 về mặt số đều thỏa (recall giảm ít hơn 0,01, PR-AUC không giảm), nhưng chênh lệch gần bằng 0 nên chỉ cho phép kết luận hai biến thể \emph{tương đương}, không phải Transformer tốt hơn.
-  \item Ngoài miền, chênh lệch nghiêng về Transformer: PR-AUC tại nhà tăng vượt mức 0,02 đặt ra, recall tăng sát mức 0,03 và cảnh báo giả giảm. Tuy vậy chênh lệch chưa vượt dao động giữa các seed nên chưa đủ để kết luận.
-\end{itemize}
-
-\subsection{Ngưỡng quyết định và so sánh ở cùng mức cảnh báo giả}\label{sec:cungmuc}
-
-Chỉ số theo sự kiện phụ thuộc mạnh vào ngưỡng, và ngưỡng của mỗi run được chọn trên tập val chỉ có 5 người. Cả hai biến thể đều cho xác suất rất “tự tin”: trên val, một tỉ lệ nhỏ cửa sổ ADL vẫn có $p(\text{ngã}) \ge 0{,}995$ (\so{lstm-val-adl995} với LSTM, \so{tf-val-adl995} với Transformer), nên ngưỡng phải đẩy sát 1 mới chạm được FA/h $\le 1$. Lưới ngưỡng mặc định của giao thức chỉ tới 0,995, nên \so{e7-fallback-n} run không tìm được ngưỡng đạt yêu cầu và phải chọn theo F1 (\so{e7-fallback}). Vị trí ngưỡng vì thế nhảy giữa các nấc của lưới tùy seed, làm recall và số cảnh báo giả ở ngưỡng khóa dao động mạnh.
-
-\textbf{Bài học từ ba seed đầu.} Khi mới có seed 0–2, bảng kết quả ở ngưỡng khóa gợi ý Transformer “báo nhầm ít hơn nhưng bỏ sót nhiều hơn” trên d04: recall \so{s3-tf-d04-recall} so với \so{s3-lstm-d04-recall} (chênh lệch \so{s3-d04-recall-delta}, lớn hơn độ lệch chuẩn seed \so{s3-d04-recall-sd}; bootstrap \so{s3-boot-d04-recall}), cảnh báo giả \so{s3-tf-d04-fah} so với \so{s3-lstm-d04-fah} mỗi giờ. Theo quy tắc chốt trước, T1 khi đó là “không đạt”. Thêm seed 3 và 4, chênh lệch recall thu về \so{boot-d04-recall}. Như vậy với ba seed, độ lệch chuẩn bị ước lượng thấp và chênh lệch đến từ vị trí ngưỡng của từng run chứ không từ mô-đun thời gian. Hai phân tích dưới đây kiểm tra trực tiếp điều này.
-
-\textbf{So ở cùng mức cảnh báo giả.} Hình~\ref{fig:recallfa} và Bảng~\ref{tab:matched} so recall tốt nhất đạt được khi giới hạn số cảnh báo giả trên tập test. Ngưỡng được quét trên một lưới mịn tới 0,99999. Đây là phân tích sau khi đã biết kết quả test, nên chỉ dùng để so khả năng phân biệt, không phải con số triển khai.
+Ngưỡng càng thấp thì càng phát hiện được nhiều lần ngã, nhưng cũng càng nhiều cảnh báo giả. Hình~\ref{fig:recallfa} vẽ recall tốt nhất đạt được ứng với từng mức cảnh báo giả, và Bảng~\ref{tab:matched} so các mô hình ở cùng một mức cảnh báo giả.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{images/recall_fa.pdf}
-\caption{Recall sự kiện tốt nhất khi giới hạn số cảnh báo giả mỗi giờ (lưới ngưỡng mịn; đường là trung bình, dải là khoảng giữa các seed); chấm tròn là điểm làm việc ở ngưỡng khóa trên val. Nét đứt: TCN (tham chiếu).}
+\caption{Recall tốt nhất khi giới hạn số cảnh báo giả mỗi giờ. Đường là trung bình, dải màu là khoảng giữa các seed, chấm tròn là điểm làm việc ở ngưỡng khóa trên val, nét đứt là TCN.}
 \label{fig:recallfa}
 \end{figure}
 
 \begin{table}[H]
 \centering
-\caption{Recall sự kiện cao nhất khi giới hạn số cảnh báo giả trên tập test (trung bình $\pm$ độ lệch chuẩn qua seed).}
+\caption{Recall cao nhất khi giới hạn số cảnh báo giả trên tập test (trung bình $\pm$ độ lệch chuẩn qua seed).}
 \label{tab:matched}
 \input{generated/bang_matched.tex}
 \end{table}
 
-Ở cùng mức cảnh báo giả, recall của hai biến thể gần như trùng nhau trong miền (d04: \so{match-lstm-d04} với LSTM và \so{match-tf-d04} với Transformer). Tại nhà, đường của Transformer nằm trên đường của LSTM ở hầu hết các mức cảnh báo giả (\so{match-tf-home} so với \so{match-lstm-home} khi giới hạn 10 cảnh báo giả mỗi giờ), nhưng dải giữa các seed chồng lên nhau. TCN đạt recall cao nhất ở cả ba tập.
+Trong miền, khi chấp nhận khoảng 3 cảnh báo giả trên 1,14 giờ ADL, các mô hình phát hiện được 88–92\% số lần ngã. Tại nhà, ngay cả khi chấp nhận 10 cảnh báo giả mỗi giờ, recall cũng chỉ đạt 0,42–0,47. Ở ngưỡng khóa, hai mô hình DGNN có khoảng 4 cảnh báo giả trên tập d04 (khoảng 3,7–3,9 mỗi giờ), cao hơn mục tiêu 1 cảnh báo mỗi giờ đặt trên val. Nguyên nhân là xác suất của mô hình quá “tự tin”: trên val, khoảng 0,1\% cửa sổ ADL vẫn có $p(\text{ngã}) \ge 0{,}995$. Vì vậy ngưỡng phải đặt rất sát 1, và \so{e7-fallback-n}/10 run không tìm được ngưỡng nào trên lưới (tới 0,995) đạt FA/h $\le 1$ trên val. Hiệu chỉnh xác suất (temperature scaling) hoặc dùng lưới ngưỡng mịn hơn sẽ giúp ngưỡng ổn định hơn.
 
-\textbf{Chọn lại ngưỡng trên val bằng lưới mịn.} Bảng~\ref{tab:luoimin} lặp lại đúng giao thức (recall cao nhất với FA/h $\le 1$ trên val), chỉ thay lưới ngưỡng bằng lưới mịn.
-
-\begin{table}[H]
-\centering
-\caption{Giao thức phụ: chọn ngưỡng trên val bằng lưới mịn (tới 0,99999) rồi khóa cho test.}
-\label{tab:luoimin}
-\resizebox{\linewidth}{!}{\input{generated/bang_luoi_min.tex}}
-\end{table}
-
-Với lưới mịn, mọi run đều đạt FA/h $\le 1$ trên val (LSTM \so{luoimin-lstm-ok}, Transformer \so{luoimin-tf-ok}) và hai biến thể cho kết quả gần như trùng nhau: recall d04 \so{luoimin-lstm-d04-recall} (LSTM) so với \so{luoimin-tf-d04-recall} (Transformer); tại nhà \so{luoimin-lstm-home-recall} so với \so{luoimin-tf-home-recall}. Kết luận: phần lớn dao động của chỉ số ở ngưỡng khóa đến từ bước chọn ngưỡng. Để so hai mô-đun thời gian cần nhìn PR-AUC và recall ở cùng mức cảnh báo giả; cả hai cách đều cho thấy hai biến thể ngang nhau trong miền và Transformer nhỉnh hơn chút ít tại nhà.
-
-\subsection{Khoảng tin cậy bootstrap theo người}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\linewidth]{images/bootstrap_e7.pdf}
-\caption{Chênh lệch Transformer $-$ LSTM (trung bình qua seed) và khoảng tin cậy 95\% bootstrap theo người/video (2000 lần lấy mẫu lại). Cam: Transformer tốt hơn có ý nghĩa; xanh: LSTM tốt hơn có ý nghĩa; xám: khoảng chứa 0.}
-\label{fig:boot}
-\end{figure}
+\subsection{DGNN + LSTM hay DGNN + Transformer?}
 
 \begin{table}[H]
 \centering
-\caption{Chênh lệch Transformer $-$ LSTM kèm khoảng tin cậy 95\% (in đậm: khoảng không chứa 0). Số cụm: số người (SAFER) hoặc số video (Le2i, URFD).}
-\label{tab:boot}
-\resizebox{\linewidth}{!}{\input{generated/bang_bootstrap.tex}}
+\caption{So sánh hai mô-đun thời gian (trung bình $\pm$ độ lệch chuẩn qua \so{n-seeds} seed, ngưỡng khóa trên val). Cột cuối là FA/h, trong ngoặc là số cảnh báo giả; với Le2i và URFD chỉ ghi số cảnh báo giả.}
+\label{tab:e7}
+\resizebox{\linewidth}{!}{\input{generated/bang_e7.tex}}
 \end{table}
 
-Bootstrap (Hình~\ref{fig:boot}, Bảng~\ref{tab:boot}) đo độ chắc chắn của chênh lệch khi lấy mẫu lại người hoặc video, với các mô hình đã huấn luyện cố định.
 \begin{itemize}
-  \item \textbf{Trong miền}, không chỉ số nào chênh lệch có ý nghĩa (d04: PR-AUC \so{boot-d04-prauc}, recall \so{boot-d04-recall}).
-  \item \textbf{Tại nhà}, Transformer có recall cao hơn (\so{boot-home-recall}) và đồng thời ít cảnh báo giả hơn (\so{boot-home-fah} mỗi giờ) có ý nghĩa; PR-AUC cao hơn (\so{boot-home-prauc}) nhưng khoảng tin cậy còn chứa 0.
-  \item \textbf{Le2i}: Transformer có PR-AUC và recall cao hơn có ý nghĩa (\so{boot-le2i-prauc}; \so{boot-le2i-recall}) nhưng cũng nhiều cảnh báo giả hơn (\so{boot-le2i-fah} mỗi giờ). \textbf{URFD}: ngược lại, PR-AUC của LSTM cao hơn có ý nghĩa (\so{boot-urfd-prauc}).
+  \item \textbf{Trong miền, hai mô-đun tương đương.} PR-AUC trên d04 là \so{lstm-d04-prauc-m} (LSTM) và \so{tf-d04-prauc-m} (Transformer). Ở cùng mức cảnh báo giả, recall là \so{match-lstm-d04} và \so{match-tf-d04}. Mọi chênh lệch đều nhỏ hơn độ lệch chuẩn giữa các seed.
+  \item \textbf{Ngoài miền, Transformer nhỉnh hơn nhưng chưa chắc chắn.} Tại nhà, Transformer có PR-AUC cao hơn (\so{tf-home-prauc-m} so với \so{lstm-home-prauc-m}), recall cao hơn và ít cảnh báo giả hơn. Khoảng tin cậy 95\% bootstrap theo người \cite{efron1993bootstrap} của chênh lệch recall là \so{boot-home-recall} và của chênh lệch FA/h là \so{boot-home-fah}, đều không chứa 0. Tuy vậy, bootstrap không tính dao động giữa các lần huấn luyện: chênh lệch PR-AUC tại nhà nhỏ hơn độ lệch chuẩn giữa các seed (khoảng 0,04–0,05), và trên URFD thì thứ tự đảo ngược.
 \end{itemize}
-Bootstrap không tính dao động do seed. Với tập ngoài miền, dao động này (độ lệch chuẩn PR-AUC tại nhà khoảng 0,04–0,05) lớn ngang chênh lệch, và kết quả không cùng chiều giữa ba tập ngoài miền; vì vậy lợi thế ngoài miền của Transformer chỉ nên xem là \emph{dấu hiệu}, chưa phải kết luận.
 
-\subsection{So với các mô hình tham chiếu}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\linewidth]{images/prauc_tap.pdf}
-\caption{PR-AUC cửa sổ trên từng tập: vạch ngang là trung bình, chấm là từng seed.}
-\label{fig:prauc}
-\end{figure}
-
-\begin{table}[H]
-\centering
-\caption{So với mô hình tham chiếu cùng giao thức (trung bình qua seed). d04: recall / số cảnh báo giả; tại nhà: recall / FA/h.}
-\label{tab:thamchieu}
-\resizebox{\linewidth}{!}{\input{generated/bang_thamchieu.tex}}
-\end{table}
-
-Bảng~\ref{tab:thamchieu} và Hình~\ref{fig:prauc} đặt hai biến thể DGNN cạnh ba mô hình tham chiếu:
-\begin{itemize}
-  \item \textbf{Luật thủ công kém xa mọi mô hình học sâu}: PR-AUC d04 \so{rule-d04-prauc-m}, recall d04 \so{rule-d04-recall-m}. Luật chỉ bắt được những cú ngã có hông hạ rất nhanh và rõ.
-  \item \textbf{Trong miền, TCN và ST-GCN nhỉnh hơn hai biến thể DGNN}: PR-AUC d04 \so{tcn-d04-prauc-m} và \so{gcn-d04-prauc-m} so với \so{lstm-d04-prauc-m} và \so{tf-d04-prauc-m}; ở cùng mức cảnh báo giả, TCN có recall d04 \so{match-tcn-d04} (Bảng~\ref{tab:matched}). Trong các mô hình học sâu, ST-GCN có ít cảnh báo giả nhất ở ngưỡng khóa (\so{gcn-d04-fa-m} trên d04, \so{gcn-home-fah-m} mỗi giờ tại nhà) nhưng recall tại nhà cũng thấp nhất.
-  \item \textbf{Ngoài miền, không mô hình nào trội ở mọi tập}: tại nhà, Transformer (\so{tf-home-prauc-m}) và TCN (\so{tcn-home-prauc-m}) cao nhất; trên Le2i, ST-GCN (\so{gcn-le2i-prauc-m}) và Transformer (\so{tf-le2i-prauc-m}); trên URFD, ST-GCN cao vượt trội (\so{gcn-urfd-prauc-m}) còn TCN thấp nhất (\so{tcn-urfd-prauc-m}). URFD chỉ có 30 lần ngã nên thứ hạng trên tập này kém tin cậy.
-  \item \textbf{TCN rẻ nhất}: số tham số tương đương nhưng xử lý theo lô nhanh hơn các mô hình đồ thị hơn 10 lần (Mục~\ref{sec:tocdo}).
-\end{itemize}
-Như vậy, với bài toán và dữ liệu này, bộ trích đặc trưng DGNN không đem lại lợi thế rõ ràng so với TCN đơn giản hơn, và việc chọn LSTM hay Transformer ảnh hưởng ít hơn nhiều so với khoảng cách miền. Lưu ý TCN và ST-GCN chỉ có 3 seed, nên các so sánh với chúng thô hơn so sánh chính của E7.
-
-\subsection{Quá trình huấn luyện}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\linewidth]{images/hoc_e7.pdf}
-\caption{PR-AUC cửa sổ trên val theo epoch: đường mảnh là từng seed, đường đậm là trung bình (vẽ khi còn đa số seed chưa dừng sớm).}
-\label{fig:hoc}
-\end{figure}
-
-Hai biến thể học với tốc độ gần như nhau (Hình~\ref{fig:hoc}): PR-AUC val vượt 0,85 sau 4–8 epoch và đạt tốt nhất khoảng 0,89–0,91. Cả hai dừng sớm sau khoảng 30 epoch, với epoch tốt nhất quanh 21–23 (Bảng~\ref{tab:tocdo}); thời gian mỗi epoch gần như bằng nhau.
-
-\subsection{Transformer chú ý vào đâu}
+Như vậy, \textbf{chưa có bằng chứng Transformer tốt hơn LSTM}. Kết quả cũng cho thấy cần đủ số lần huấn luyện khi so sánh. Khi mới có 3 seed, recall trên d04 của Transformer thấp hơn LSTM rõ rệt (\so{s3-tf-d04-recall} so với \so{s3-lstm-d04-recall}), nhưng chênh lệch này biến mất khi thêm 2 seed. Nó đến từ vị trí ngưỡng của từng lần huấn luyện chứ không đến từ mô-đun thời gian.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{images/attention_e7.pdf}
-\caption{Trọng số attention của token cuối (token dùng để dự đoán) trên test d04, trung bình các head và \so{att-nseeds} seed; dải màu là khoảng giữa các seed, đường chấm là phân bố đều. Phải: khoảng cách nhìn lùi trung bình $\sum_j a_j |\text{lag}_j|$ theo thời điểm hiện tại so với lúc bắt đầu ngã; đường xanh là mức của cửa sổ ADL.}
+\caption{Trọng số attention của token cuối của Transformer trên test d04, trung bình qua các head và \so{att-nseeds} seed; đường chấm là phân bố đều. Bên phải: khoảng nhìn lùi trung bình theo thời điểm so với lúc bắt đầu ngã.}
 \label{fig:attention}
 \end{figure}
 
-Hình~\ref{fig:attention} cho thấy Transformer không chú ý đều mà phụ thuộc vào nội dung cửa sổ:
-\begin{itemize}
-  \item Với cửa sổ \textbf{ADL}, trọng số lớp 2 hơi nghiêng về các khung gần hiện tại (\so{att-adl-l2-last15} trọng số rơi vào 1 giây gần nhất, so với 50\% nếu chú ý đều).
-  \item Với cửa sổ \textbf{ngã}, lớp 2 chuyển trọng số về các khung cũ hơn (chỉ \so{att-fall-l2-last15} rơi vào 1 giây gần nhất), tức nhìn về tư thế \emph{trước} khi ngã. Khoảng cách nhìn lùi trung bình là \so{att-back-fall-l2}~giây so với \so{att-back-adl-l2}~giây ở ADL.
-  \item Khi cú ngã diễn ra (bên phải Hình~\ref{fig:attention}), khoảng nhìn lùi tăng dần từ mức của ADL lên khoảng 1,2~giây ở lớp 2 và 1,5~giây ở lớp 1: mô hình học cách so tư thế hiện tại với tư thế đứng trước đó, đúng với định nghĩa ngã là \emph{sự thay đổi} nhanh từ đứng sang nằm.
-  \item Lớp 1 dồn nhiều trọng số vào khung đầu tiên của cửa sổ, nhất là với cửa sổ ngã; đây vừa có thể là phép so với tư thế ban đầu, vừa có thể là hiện tượng “attention sink” thường gặp ở token đầu chuỗi.
-\end{itemize}
-Đây là ưu điểm về khả năng diễn giải mà LSTM không có. Trong miền, ưu điểm này không chuyển thành chênh lệch về độ chính xác; ngoài miền, nó có thể là một phần lý do của dấu hiệu tốt hơn ở tập tại nhà (thảo luận ở cuối chương).
+Ưu điểm rõ của Transformer là \textbf{dễ diễn giải} (Hình~\ref{fig:attention}). Với cửa sổ ADL, token cuối hơi nghiêng về các khung gần hiện tại (\so{att-adl-l2-last15} trọng số rơi vào 1 giây gần nhất, so với 50\% nếu chú ý đều). Với cửa sổ ngã, tỉ lệ này chỉ còn \so{att-fall-l2-last15}, và khoảng nhìn lùi trung bình tăng từ \so{att-back-adl-l2} lên \so{att-back-fall-l2} giây. Nói cách khác, mô hình học cách so tư thế hiện tại với tư thế \emph{trước} khi ngã, đúng với bản chất của cú ngã là sự thay đổi nhanh từ đứng sang nằm.
 
-\subsection{Ví dụ trên một video và nguồn cảnh báo giả}
+\subsection{Phân tích lỗi}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{images/timeline_e7.pdf}
-\caption{Xác suất ngã theo thời gian của hai biến thể (seed 0) trên 60 giây của một video test góc d04.}
+\caption{Xác suất ngã theo thời gian của hai mô hình DGNN (seed 0) trên 60 giây của một video test góc d04.}
 \label{fig:timeline}
 \end{figure}
 
-Trên video ví dụ (Hình~\ref{fig:timeline}), cả hai biến thể đều báo đúng mọi lần ngã trong vòng chưa tới 1 giây. Cả hai cũng có một số đỉnh xác suất ngắn trong vùng bỏ qua (mất thăng bằng trước ngã, trạng thái sau ngã) và ở vài đoạn ADL; các đỉnh lẻ này không đủ 3 trong 5 lần cập nhật vượt ngưỡng nên không thành cảnh báo.
+Trên video ví dụ (Hình~\ref{fig:timeline}), cả hai mô hình đều báo đúng mọi lần ngã trong vòng chưa tới 1 giây. Một số đỉnh xác suất ngắn xuất hiện ở đoạn mất thăng bằng hoặc ở vài đoạn ADL, nhưng chúng không đủ 3 trong 5 lần cập nhật vượt ngưỡng nên không thành cảnh báo.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth]{images/fa_hoat_dong.pdf}
-\caption{Cảnh báo giả trên tập tại nhà theo nhãn hoạt động tại thời điểm cảnh báo (trung bình mỗi seed, ở ngưỡng khóa).}
+\includegraphics[width=0.9\linewidth]{images/fa_hoat_dong.pdf}
+\caption{Cảnh báo giả trên tập tại nhà theo hoạt động tại thời điểm cảnh báo (trung bình mỗi seed, ở ngưỡng khóa).}
 \label{fig:fa}
 \end{figure}
 
-Trên tập tại nhà (Hình~\ref{fig:fa}), nguồn cảnh báo giả lớn nhất của cả hai biến thể là \textbf{ngồi xuống} (ngồi phịch xuống ghế, sofa; \so{fatype-lstm-sitdown} và \so{fatype-tf-sitdown} cảnh báo mỗi seed), sau đó là đi lại; đây là các ADL có hông hạ nhanh hoặc dáng chuyển động thay đổi liên tục. Transformer ít cảnh báo giả hơn chủ yếu nhờ ít báo nhầm khi đi lại (\so{fatype-tf-walk} so với \so{fatype-lstm-walk}) và khi ngồi xuống; ngược lại, nó báo nhầm nhiều hơn một chút ở các hoạt động hạ thấp người khác như nằm xuống (\so{fatype-tf-lyingdown} so với \so{fatype-lstm-lyingdown}) và cúi (\so{fatype-tf-bend} so với \so{fatype-lstm-bend}).
+Trên tập tại nhà (Hình~\ref{fig:fa}), nguồn cảnh báo giả lớn nhất là \textbf{ngồi xuống}, tức ngồi phịch xuống ghế hoặc sofa (\so{fatype-lstm-sitdown} và \so{fatype-tf-sitdown} cảnh báo mỗi seed), tiếp theo là đi lại. Đây là các động tác có hông hạ nhanh hoặc dáng người thay đổi liên tục. Một nguyên nhân có thể là ở nhà có nhiều loại ghế, sofa với độ cao khác nhau, nên động tác ngồi xuống đa dạng hơn trong lab.
 
-\subsection{Tốc độ suy luận và chi phí huấn luyện}\label{sec:tocdo}
+\subsection{Tốc độ suy luận}\label{sec:tocdo}
 
 \begin{table}[H]
 \centering
@@ -180,18 +111,12 @@ Trên tập tại nhà (Hình~\ref{fig:fa}), nguồn cảnh báo giả lớn nh�
 \resizebox{\linewidth}{!}{\input{generated/bang_tocdo.tex}}
 \end{table}
 
-Mọi mô hình học sâu suy luận một cửa sổ trong 1–2~ms trên một luồng CPU, nhỏ hơn rất nhiều so với 200~ms giữa hai lần cập nhật và so với bước ước lượng tư thế (YOLO26n-Pose mất khoảng \so{pose-cpu-ms}~ms mỗi khung trên CPU, \so{pose-gpu-ms}~ms trên GPU của máy thử). Mô-đun thời gian vì thế không phải điểm nghẽn của hệ thống. Transformer chậm hơn LSTM khoảng 13\% trên CPU (\so{tf-cpu-ms} so với \so{lstm-cpu-ms}~ms) và khoảng một phần ba trên GPU khi xử lý từng cửa sổ (\so{tf-gpu-ms} so với \so{lstm-gpu-ms}~ms, do nhiều phép toán nhỏ); khi xử lý theo lô lớn, hai biến thể gần như nhau. Chi phí chủ yếu nằm ở phần tính toán trên đồ thị theo từng khung: ST-GCN cũng chậm tương tự, còn TCN xử lý theo lô nhanh hơn hơn 10 lần.
+Mọi mô hình học sâu xử lý một cửa sổ trong 1–2~ms trên một luồng CPU (Bảng~\ref{tab:tocdo}), nhỏ hơn nhiều so với khoảng 200~ms giữa hai lần cập nhật. Nút thắt của hệ thống là bước ước lượng tư thế: YOLO26n-Pose mất khoảng \so{pose-cpu-ms}~ms mỗi khung trên CPU và \so{pose-gpu-ms}~ms trên GPU. Ở 15 khung/s, toàn bộ hệ thống vẫn chạy được thời gian thực trên CPU. TCN là mô hình nhanh nhất: khi xử lý theo lô, nó nhanh hơn các mô hình đồ thị hơn 10 lần.
 
 \subsection{Thảo luận}
 
-\textbf{Vì sao Transformer không vượt LSTM trong miền.} Lợi thế lý thuyết của attention là nối trực tiếp hai thời điểm xa nhau. Với cửa sổ 30 khung (2 giây), khoảng cách đó ngắn, và tín hiệu ngã (hông hạ nhanh, thân chuyển từ đứng sang nằm trong khoảng 1 giây) nằm gọn trong tầm nhớ của LSTM hai lớp. Phần lớn thông tin hữu ích đã được DGNN trích ra theo từng khung; mô-đun thời gian chỉ cần so sánh một vài trạng thái. Phân tích attention cho thấy Transformer học đúng phép so sánh đó (tư thế hiện tại so với tư thế trước ngã), nhưng LSTM cũng làm được bằng trạng thái ẩn. Với khoảng 11,5 nghìn cửa sổ ngã, dữ liệu cũng chưa đủ lớn để Transformer, vốn có thiên kiến quy nạp yếu hơn, phát huy.
+\textbf{Khoảng cách miền là vấn đề lớn nhất.} Trong miền, chênh lệch giữa các kiến trúc chỉ khoảng 0,01 PR-AUC. Khi chuyển sang môi trường gia đình, mọi mô hình đều giảm từ khoảng 0,97 xuống còn 0,53–0,60. Môi trường mới khác về góc đặt camera, bố trí phòng, đồ nội thất và cách người dùng sinh hoạt, và ảnh hưởng của những khác biệt này lớn hơn nhiều so với việc chọn kiến trúc. Hướng cải thiện hiệu quả hơn là có dữ liệu huấn luyện đa dạng hơn, tăng cường theo góc nhìn, hoặc thêm mẫu ADL khó như ngồi phịch xuống ghế.
 
-\textbf{Ngoài miền: có dấu hiệu nhưng chưa chắc chắn.} Trên tập tại nhà và Le2i, Transformer nhỉnh hơn LSTM ở phần lớn chỉ số. Một giải thích khả dĩ, phù hợp với phân tích attention, là Transformer dựa nhiều hơn vào phép so sánh tư thế hiện tại với tư thế khoảng một giây trước, một tín hiệu tương đối ít phụ thuộc vào góc quay và cách bố trí cảnh. Tuy nhiên chênh lệch chưa vượt dao động giữa các seed, đảo chiều trên URFD, và TCN (không có attention) cũng đạt mức tương đương tại nhà. Vì vậy đây chỉ là giả thuyết, cần thêm seed và thêm dữ liệu ngoài miền để kiểm chứng.
+\textbf{Vì sao Transformer không vượt LSTM.} Cú ngã diễn ra trong khoảng 1 giây và nằm gọn trong cửa sổ 2 giây. Khoảng cách này ngắn, nằm trong tầm nhớ của LSTM hai lớp, nên lợi thế nối xa của attention không phát huy. Phần lớn thông tin hữu ích đã được DGNN trích ra ở từng khung; mô-đun thời gian chỉ cần so một vài trạng thái. Ngoài ra, với khoảng 11,5 nghìn cửa sổ ngã, dữ liệu chưa đủ lớn để Transformer phát huy.
 
-\textbf{Giao thức đánh giá có thể tạo ra khác biệt giả.} Với ba seed, bảng ở ngưỡng khóa gợi ý Transformer “báo nhầm ít hơn nhưng bỏ sót nhiều hơn”, và chênh lệch recall còn vượt độ lệch chuẩn seed; thêm hai seed thì chênh lệch gần như biến mất (Mục~\ref{sec:cungmuc}). Nguyên nhân là xác suất quá tự tin của cả hai mô hình, cộng với lưới ngưỡng dừng ở 0,995 và tập val nhỏ, khiến vị trí ngưỡng dao động mạnh giữa các run. Bài học: khi so hai mô hình theo sự kiện, cần (i) đủ seed, (ii) so thêm bằng chỉ số không phụ thuộc ngưỡng hoặc ở cùng điểm làm việc, và (iii) hiệu chỉnh xác suất (ví dụ temperature scaling) hoặc dùng lưới ngưỡng đủ mịn.
-
-\textbf{Khoảng cách miền mới là vấn đề lớn nhất.} Mọi mô hình học sâu đạt PR-AUC khoảng 0,97 trên test cùng miền nhưng chỉ khoảng 0,53–0,60 trên tập quay tại nhà. Khác biệt giữa hai mô-đun thời gian (dưới 0,01 PR-AUC trong miền, khoảng 0,04 tại nhà) nhỏ hơn rất nhiều so với mức giảm này. Hướng cải thiện hiệu quả hơn là dữ liệu đa dạng hơn, tăng cường theo góc nhìn, hoặc chưng cất tri thức (trong nghiên cứu trước của nhóm, chưng cất ensemble vào TCN tăng PR-AUC tại nhà khoảng 0,1).
-
-\textbf{So với bài DGNN + LSTM gốc.} Cho và cộng sự \cite{cho2025anticipatory} dùng DGNN + LSTM để \emph{dự đoán sớm} ngã trên URFD và báo cáo accuracy theo khung; bài toán, dữ liệu và thước đo khác nên số liệu không so trực tiếp được. Kết quả của nhóm chỉ trả lời câu hỏi thay mô-đun thời gian trong bài toán \emph{phát hiện} ngã trực tuyến.
-
-\textbf{Tái lập.} Lần chạy trước trên máy khác (3 seed) kết luận hai biến thể ngang nhau (“không kết luận được”). Chạy lại với phần cứng và phiên bản PyTorch khác, PR-AUC lệch tối đa \so{goc-maxd-main} trên SAFER và Le2i (\so{goc-maxd-urfd} trên URFD), còn baseline luật, vốn tất định, cho kết quả trùng khớp tuyệt đối (Phụ lục~\ref{app:goc}). Recall ở ngưỡng khóa lệch nhiều hơn vì lý do đã nêu ở Mục~\ref{sec:cungmuc}; với đủ 5 seed, kết luận trùng với lần chạy trước.
+\textbf{Lựa chọn khi triển khai.} Trong điều kiện của bài tập lớn, TCN là lựa chọn thực dụng nhất: nhỉnh hơn trong miền, tương đương ở tập tại nhà và Le2i, lại nhanh nhất. DGNN + Transformer có lợi thế về khả năng diễn giải và dấu hiệu tốt hơn ở dữ liệu tại nhà, cần được kiểm chứng thêm.

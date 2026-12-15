@@ -105,10 +105,8 @@
 
 \newpage
 \setcounter{tocdepth}{2}
+\setlength{\cftbeforesecskip}{3pt}\setlength{\cftaftertoctitleskip}{8pt}\setlength{\cftbeforesubsecskip}{0pt}
 \tableofcontents
-\newpage
-\listoffigures
-\listoftables
 
 \newpage
 \pagenumbering{arabic}
@@ -141,11 +139,6 @@
 \markright{Tài liệu tham khảo}
 \bibliographystyle{plain}
 \bibliography{document}
-
-\newpage
-\appendix
-\renewcommand{\thesection}{\Alph{section}}
-\input{sources/8_phuluc}
 
 \label{endOfDoc}
 \end{document}
