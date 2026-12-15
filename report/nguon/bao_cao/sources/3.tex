@@ -1,108 +1,56 @@
 \subsection{Ước lượng tư thế người 2D}
 
-Bộ ước lượng tư thế trả về, cho mỗi người trong ảnh, khung bao và $V = 17$ khớp theo chuẩn COCO \cite{lin2014coco} (mũi, mắt, tai, vai, khuỷu, cổ tay, hông, gối, mắt cá), mỗi khớp gồm tọa độ $(x, y)$ và độ tin cậy $c \in [0, 1]$. Nhóm dùng YOLO-Pose \cite{maji2022yolopose,ultralytics}, mô hình một giai đoạn dự đoán đồng thời khung bao và khớp. Ưu điểm của nó là thời gian chạy gần như không đổi theo số người, đủ nhanh để chạy thời gian thực trên CPU (khoảng 40~ms/khung với bản nano). Khi có nhiều người, hệ thống chỉ theo dõi một người chính: khung đầu chọn người có (độ tin cậy $\times$ diện tích) lớn nhất, các khung sau chọn người có tâm hông gần vị trí cũ nhất.
+Với mỗi người trong ảnh, bộ ước lượng tư thế trả về một khung bao và $V = 17$ khớp theo chuẩn COCO \cite{lin2014coco}. Mỗi khớp gồm tọa độ $(x, y)$ và độ tin cậy $c \in [0, 1]$. Nhóm dùng YOLO-Pose \cite{maji2022yolopose,ultralytics}, bản YOLO26n-Pose. Đây là mô hình một giai đoạn, dự đoán đồng thời khung bao và các khớp, chạy khoảng \so{pose-cpu-ms}~ms mỗi khung trên CPU. Khi trong ảnh có nhiều người, hệ thống chỉ theo dõi một người chính. Ở khung đầu, đó là người có tích độ tin cậy với diện tích khung bao lớn nhất. Ở các khung sau, đó là người có tâm hông gần vị trí cũ nhất.
 
 \subsection{Mạng nơ-ron đồ thị trên khung xương}
 
-\subsubsection{Tích chập đồ thị}
-
-Khung xương là một đồ thị $\mathcal{G} = (\mathcal{V}, \mathcal{E})$ với đỉnh là khớp và cạnh là xương. Tích chập đồ thị \cite{kipf2017gcn} cập nhật đặc trưng đỉnh $H \in \mathbb{R}^{V \times C}$ bằng cách trộn đặc trưng các đỉnh kề:
+Khung xương là một đồ thị có đỉnh là khớp và cạnh là xương. Tích chập đồ thị (GCN) \cite{kipf2017gcn} cập nhật đặc trưng đỉnh $H \in \mathbb{R}^{V \times C}$ bằng cách trộn đặc trưng của các đỉnh kề:
 \begin{equation}
-H' = \sigma\big(\tilde{D}^{-1/2} \tilde{A} \tilde{D}^{-1/2} H W\big), \qquad \tilde{A} = A + I,
+H' = \sigma\big(\tilde{D}^{-1/2} \tilde{A} \tilde{D}^{-1/2} H W\big),
 \end{equation}
-trong đó $A$ là ma trận kề, $\tilde{D}$ là ma trận bậc của $\tilde{A}$, $W$ là trọng số học được. ST-GCN \cite{yan2018stgcn} xen kẽ tích chập đồ thị (không gian) với tích chập 1D theo trục thời gian. Các biến thể sau như 2s-AGCN \cite{shi2019agcn} và CTR-GCN \cite{chen2021ctrgcn} cộng thêm một ma trận kề \emph{học được} $B$ để mô hình tự tìm liên kết giữa các khớp không nối trực tiếp (ví dụ hai cổ tay).
+trong đó $\tilde{A} = A + I$ là ma trận kề có thêm khuyên, $\tilde{D}$ là ma trận bậc của $\tilde{A}$ và $W$ là trọng số học được. ST-GCN \cite{yan2018stgcn} xen kẽ phép này với tích chập theo thời gian và là mô hình chuẩn cho nhận dạng hành động từ khung xương. Các biến thể sau này \cite{shi2019agcn,chen2021ctrgcn} học thêm một ma trận kề $B$ để nối cả những khớp không liền nhau.
 
-\subsubsection{Mạng nơ-ron đồ thị có hướng (DGNN)}
-
-GCN chỉ mang thông tin trên đỉnh; độ dài và hướng xương, vốn là tín hiệu quan trọng của tư thế, chỉ có gián tiếp. DGNN \cite{shi2019dgnn} biểu diễn khung xương thành \textbf{đồ thị có hướng không chu trình}: gốc là một khớp trung tâm, mỗi xương là một cạnh có hướng từ khớp gần gốc (cha) tới khớp xa gốc (con), và \emph{cả đỉnh lẫn cạnh} đều mang đặc trưng. Đặc trưng cạnh ban đầu là vector xương $\mathbf{e}_k = \mathbf{v}_{\text{con}(k)} - \mathbf{v}_{\text{cha}(k)}$.
-
-Mỗi khối DGNN cập nhật cạnh rồi cập nhật đỉnh:
+GCN chỉ đặt đặc trưng trên khớp, nên độ dài và hướng của xương, vốn là tín hiệu quan trọng của tư thế, chỉ được biểu diễn gián tiếp. \textbf{DGNN} \cite{shi2019dgnn} khắc phục điều này bằng cách biểu diễn khung xương thành một \emph{cây có hướng}. Mỗi xương là một cạnh đi từ khớp gần gốc (cha) tới khớp xa gốc (con), và cả đỉnh lẫn cạnh đều mang đặc trưng. Đặc trưng ban đầu của cạnh là vector xương $\mathbf{e}_k = \mathbf{v}_{\text{con}(k)} - \mathbf{v}_{\text{cha}(k)}$. Mỗi khối DGNN cập nhật cạnh trước rồi cập nhật đỉnh:
 \begin{align}
 \mathbf{e}'_k &= h_e\big([\,\mathbf{e}_k,\ \mathbf{v}_{\text{cha}(k)},\ \mathbf{v}_{\text{con}(k)}\,]\big), \label{eq:dgnn-e}\\
 \mathbf{v}'_i &= h_v\Big(\big[\,\mathbf{v}_i,\ \textstyle\sum_{k} (A^{\text{vào}} + B^{\text{vào}})_{ik}\,\mathbf{e}'_k,\ \sum_{k} (A^{\text{ra}} + B^{\text{ra}})_{ik}\,\mathbf{e}'_k\,\big]\Big), \label{eq:dgnn-v}
 \end{align}
-trong đó $[\cdot]$ là phép nối vector, $h_e, h_v$ là các lớp tuyến tính (kèm chuẩn hóa và hàm kích hoạt), $A^{\text{vào}}_{ik} = 1$ nếu đỉnh $i$ là đỉnh cuối của cạnh $k$, $A^{\text{ra}}$ là ma trận đỉnh đầu chuẩn hóa theo số cạnh đi ra, còn $B^{\text{vào}}, B^{\text{ra}}$ là phần học được, khởi tạo bằng 0. Thông điệp vì thế chảy theo cả hai chiều của cây xương: từ cạnh vào đỉnh con và từ các cạnh ra về đỉnh cha.
+trong đó $[\cdot]$ là phép nối vector và $h_e, h_v$ là các lớp tuyến tính kèm chuẩn hóa và hàm kích hoạt. Ma trận $A^{\text{vào}}$ và $A^{\text{ra}}$ cho biết cạnh nào đi vào hoặc đi ra khỏi mỗi đỉnh, còn $B^{\text{vào}}$ và $B^{\text{ra}}$ là phần học được, khởi tạo bằng 0. Nhờ vậy thông tin chảy theo cả hai chiều của cây xương.
 
 \subsection{Mô hình hóa chuỗi thời gian}
 
-Sau bước không gian, mỗi khung được tóm thành một vector $\mathbf{x}_t \in \mathbb{R}^d$; mô-đun thời gian biến chuỗi $\mathbf{x}_{1:W}$ thành một biểu diễn tại bước cuối để dự đoán xác suất ngã.
+Sau bước xử lý không gian, mỗi khung được tóm thành một vector $\mathbf{x}_t \in \mathbb{R}^d$. Mô-đun thời gian đọc chuỗi $\mathbf{x}_{1:W}$ và trả về biểu diễn ở bước cuối để dự đoán xác suất ngã.
 
-\subsubsection{LSTM}
-
-LSTM \cite{hochreiter1997lstm} duy trì trạng thái ô $\mathbf{c}_t$ và trạng thái ẩn $\mathbf{h}_t$, điều khiển bởi ba cổng:
+\textbf{LSTM} \cite{hochreiter1997lstm} đọc chuỗi tuần tự. Nó giữ trạng thái ô $\mathbf{c}_t$ và trạng thái ẩn $\mathbf{h}_t$, được điều khiển bởi cổng vào $\mathbf{i}_t$, cổng quên $\mathbf{f}_t$ và cổng ra $\mathbf{o}_t$:
 \begin{align}
-\mathbf{i}_t &= \sigma(W_i \mathbf{x}_t + U_i \mathbf{h}_{t-1} + \mathbf{b}_i), &
-\mathbf{f}_t &= \sigma(W_f \mathbf{x}_t + U_f \mathbf{h}_{t-1} + \mathbf{b}_f), \nonumber\\
-\mathbf{o}_t &= \sigma(W_o \mathbf{x}_t + U_o \mathbf{h}_{t-1} + \mathbf{b}_o), &
-\tilde{\mathbf{c}}_t &= \tanh(W_c \mathbf{x}_t + U_c \mathbf{h}_{t-1} + \mathbf{b}_c), \nonumber\\
-\mathbf{c}_t &= \mathbf{f}_t \odot \mathbf{c}_{t-1} + \mathbf{i}_t \odot \tilde{\mathbf{c}}_t, &
-\mathbf{h}_t &= \mathbf{o}_t \odot \tanh(\mathbf{c}_t).
+\mathbf{g}_t &= \sigma(W_g \mathbf{x}_t + U_g \mathbf{h}_{t-1} + \mathbf{b}_g),\quad g \in \{i, f, o\}, \nonumber\\
+\mathbf{c}_t &= \mathbf{f}_t \odot \mathbf{c}_{t-1} + \mathbf{i}_t \odot \tanh(W_c \mathbf{x}_t + U_c \mathbf{h}_{t-1} + \mathbf{b}_c), \qquad
+\mathbf{h}_t = \mathbf{o}_t \odot \tanh(\mathbf{c}_t).
 \end{align}
-LSTM nhân quả một cách tự nhiên: $\mathbf{h}_t$ chỉ phụ thuộc $\mathbf{x}_{1:t}$. Cổng quên $\mathbf{f}_t$ cho phép giữ thông tin qua nhiều bước, nhưng thông tin từ bước $t-\Delta$ phải đi qua $\Delta$ phép cập nhật tuần tự mới tới bước $t$.
+LSTM nhân quả một cách tự nhiên, nhưng thông tin từ bước $t-\Delta$ phải đi qua $\Delta$ lần cập nhật mới tới được bước $t$.
 
-\subsubsection{Transformer encoder}
-
-Transformer \cite{vaswani2017attention} thay phép truyền tuần tự bằng \textbf{self-attention}: mỗi bước tạo truy vấn $Q$, khóa $K$, giá trị $V$ bằng phép chiếu tuyến tính rồi lấy trung bình có trọng số của các giá trị:
+\textbf{Transformer} \cite{vaswani2017attention} cho mỗi bước nhìn trực tiếp các bước khác bằng self-attention:
 \begin{equation}
 \mathrm{Attention}(Q, K, V) = \mathrm{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}} + M\right) V,
 \qquad M_{ij} = \begin{cases} 0 & j \le i\\ -\infty & j > i \end{cases}
 \label{eq:attn}
 \end{equation}
-Ma trận $M$ là \textbf{mặt nạ nhân quả}: bước $i$ chỉ chú ý tới các bước $j \le i$. Đây là điều kiện bắt buộc để mô hình chạy trực tuyến được. \emph{Multi-head attention} chạy $h$ phép attention song song trên các không gian con $d/h$ chiều rồi ghép lại. Vì attention không phân biệt thứ tự, đầu vào được cộng \textbf{mã hóa vị trí} (ở đây là vector học được cho mỗi vị trí trong cửa sổ). Mỗi lớp encoder gồm attention và mạng truyền thẳng hai lớp, mỗi khối có nối tắt \cite{he2016resnet} và LayerNorm \cite{ba2016layernorm}. Nhóm dùng dạng \emph{pre-norm} (chuẩn hóa trước mỗi khối), vốn ổn định hơn khi huấn luyện không có giai đoạn khởi động learning rate \cite{xiong2020prenorm}.
+trong đó $Q, K, V$ là phép chiếu tuyến tính của chuỗi đầu vào. \textbf{Mặt nạ nhân quả} $M$ bảo đảm bước $i$ chỉ nhìn các bước $j \le i$, đây là điều kiện để mô hình chạy trực tuyến được. Nhiều head attention chạy song song, và thứ tự thời gian được đưa vào bằng mã hóa vị trí học được. Mỗi lớp còn có mạng truyền thẳng, nối tắt \cite{he2016resnet} và LayerNorm \cite{ba2016layernorm} đặt trước mỗi khối (pre-norm \cite{xiong2020prenorm}).
 
-\subsubsection{LSTM và Transformer: khác nhau ở đâu}
-
-\begin{table}[H]
-\centering
-\caption{So sánh lý thuyết hai mô-đun thời gian trên cửa sổ $W$ bước.}
-\label{tab:lstm-tf}
-\begin{tabularx}{\linewidth}{@{}L{4.2cm}YY@{}}
-\toprule
-Tiêu chí & LSTM & Transformer (nhân quả) \\
-\midrule
-Đường đi thông tin giữa hai bước cách nhau $\Delta$ & $\Delta$ phép cập nhật tuần tự & 1 phép attention \\
-Tính toán song song theo thời gian & Không (tuần tự) & Có (mọi bước cùng lúc) \\
-Độ phức tạp một lớp & $O(W d^2)$ & $O(W^2 d + W d^2)$ \\
-Thiên kiến quy nạp & Thứ tự, tính gần (tự nhiên với chuỗi) & Yếu; thứ tự nhờ mã hóa vị trí \\
-Nhu cầu dữ liệu & Thấp hơn & Thường cao hơn \\
-Diễn giải & Khó & Xem được trọng số attention \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-Với $W = 30$, chi phí $O(W^2)$ của attention không đáng kể. Lợi thế “nhìn trực tiếp mọi bước” của Transformer có thể không quan trọng khi chuỗi ngắn, trong khi thiên kiến quy nạp yếu hơn lại đòi hỏi nhiều dữ liệu hơn. Vì vậy, trước khi chạy thí nghiệm không có cơ sở để kỳ vọng Transformer chắc chắn tốt hơn; đây chính là lý do cần đo.
+Về lý thuyết, Transformer nối hai thời điểm xa nhau chỉ bằng một bước thay vì $\Delta$ bước, và dễ diễn giải hơn nhờ trọng số attention. Đổi lại, nó có thiên kiến quy nạp yếu hơn LSTM và thường cần nhiều dữ liệu hơn. Với cửa sổ ngắn 30 khung, chưa rõ ưu thế nào quan trọng hơn, nên nhóm thử nghiệm cả hai.
 
 \subsection{Mô hình tham chiếu}
 
 \begin{itemize}
-  \item \textbf{Luật thủ công}: ngã là hông hạ nhanh \emph{và} thân nghiêng. Điểm $s = \min\big(\max_{\text{1 giây}} v_y / \theta_v,\ \alpha / \theta_\alpha\big)$ với $v_y$ là vận tốc hạ hông, $\alpha$ là góc thân so với phương đứng; xác suất $p = s/(1+s)$. Hai hằng số $\theta_v, \theta_\alpha$ được dò lưới trên val. Mốc này trả lời câu hỏi “có cần học sâu không”.
-  \item \textbf{TCN nhân quả} \cite{bai2018tcn}: 4 khối tích chập 1D giãn nở (dilation 1, 2, 4, 8, kernel 3, 64 kênh), chỉ đệm bên trái nên đầu ra tại $t$ không dùng bước $>t$; vùng nhìn $1 + 2 \cdot 2 \cdot (1+2+4+8) = 61$ khung, phủ trọn cửa sổ.
-  \item \textbf{ST-GCN nhân quả}: 3 khối (64, 64, 128 kênh), mỗi khối gồm tích chập đồ thị trên $A + B$ và tích chập thời gian kernel 5 đệm trái.
+  \item \textbf{Luật thủ công:} coi là ngã khi hông hạ nhanh \emph{và} thân nghiêng nhiều so với phương đứng. Hai ngưỡng của luật được dò lưới trên tập val. Mốc này trả lời câu hỏi có thật sự cần học sâu hay không.
+  \item \textbf{TCN nhân quả} \cite{bai2018tcn}: 4 khối tích chập 1D giãn nở (dilation 1, 2, 4, 8, kernel 3, 64 kênh), chỉ đệm bên trái để đầu ra tại bước $t$ không dùng bước sau $t$. Mô hình này không dùng cấu trúc đồ thị.
+  \item \textbf{ST-GCN nhân quả}: 3 khối, mỗi khối gồm tích chập đồ thị trên ma trận $A + B$ và tích chập thời gian chỉ đệm bên trái.
 \end{itemize}
 
-\subsection{Huấn luyện}
+\subsection{Hàm mất mát và tối ưu}
 
-\textbf{Hàm mất mát.} Với logit $z$ và nhãn $y \in \{0, 1\}$, nhóm dùng binary cross-entropy có trọng số lớp dương $w_+$ để bù mất cân bằng:
+Với logit $z$ và nhãn $y \in \{0, 1\}$, nhóm dùng binary cross-entropy có trọng số $w_+$ cho lớp dương để bù mất cân bằng:
 \begin{equation}
-\mathcal{L}(z, y) = -\big[\, w_+\, y \log \sigma(z) + (1 - y) \log(1 - \sigma(z)) \,\big],
-\qquad w_+ = \frac{\text{số cửa sổ ADL dùng mỗi epoch}}{\text{số cửa sổ ngã}} .
+\mathcal{L}(z, y) = -\big[\, w_+\, y \log \sigma(z) + (1 - y) \log(1 - \sigma(z)) \,\big].
 \end{equation}
-
-\textbf{Tối ưu.} AdamW \cite{loshchilov2019adamw} tách weight decay khỏi cập nhật thích nghi của Adam \cite{kingma2015adam}; learning rate giảm theo hàm cosine \cite{loshchilov2017sgdr}: $\eta_e = \tfrac{1}{2}\eta_0\big(1 + \cos(\pi e / E)\big)$. Chuẩn gradient được cắt ở 5 để tránh bùng nổ (quan trọng với LSTM). Dropout \cite{srivastava2014dropout} 0,2. \textbf{Dừng sớm} theo PR-AUC cửa sổ trên val: dừng khi 8 epoch liên tiếp không cải thiện và giữ checkpoint tốt nhất.
-
-\subsection{Hậu xử lý cảnh báo}
-
-Chuỗi xác suất $p_t$ (cập nhật mỗi 0,2 giây) được biến thành cảnh báo bằng luật \textbf{$k$-trong-$n$ kèm thời gian khóa}:
-\begin{Verbatim}
-hist = hàng đợi n giá trị gần nhất;  last = -inf
-mỗi lần cập nhật (t, p):
-    hist.append(p >= threshold)
-    nếu t - last < cooldown: không báo
-    ngược lại nếu tổng(hist) >= k: báo ngã; last = t
-\end{Verbatim}
-\captionof{lstlisting}{Hậu xử lý k-of-n + cooldown (src/falldet/postprocess.py).}\label{lst:pp}
-Với $k = 3$, $n = 5$, hệ thống cần 3 trong 5 lần cập nhật gần nhất (khoảng 1 giây) vượt ngưỡng, nên lọc được các đỉnh lẻ. Thời gian khóa 10 giây bảo đảm một lần ngã chỉ sinh một cảnh báo. Đổi lại, độ trễ tăng thêm khoảng 0,4 giây.
-
-\subsection{Khoảng tin cậy bootstrap theo cụm}
-
-Để biết chênh lệch giữa hai mô hình có vượt mức dao động do chọn dữ liệu kiểm tra không, nhóm dùng bootstrap \cite{efron1993bootstrap} theo \textbf{cụm là người} (hoặc là video với Le2i, URFD vốn không có mã người). Lấy mẫu lại có hoàn lại $N$ cụm từ $N$ cụm của tập test; trên mỗi mẫu, tính chỉ số của hai mô hình \emph{trên cùng mẫu, cùng seed}, lấy hiệu, rồi trung bình hiệu qua các seed. Lặp 2000 lần; khoảng giữa phân vị 2,5\% và 97,5\% là khoảng tin cậy 95\% của chênh lệch. Lấy mẫu theo người (thay vì theo cửa sổ) là cần thiết vì các cửa sổ, các góc camera và các lần ngã của cùng một người tương quan với nhau.
+Mô hình được tối ưu bằng AdamW \cite{loshchilov2019adamw}, learning rate giảm theo hàm cosine \cite{loshchilov2017sgdr}, chuẩn gradient được cắt ở 5 và dùng dropout \cite{srivastava2014dropout} 0,2. Quá trình huấn luyện \textbf{dừng sớm} khi PR-AUC trên val không cải thiện trong 8 epoch liên tiếp, và checkpoint tốt nhất được giữ lại.

@@ -1,91 +1,65 @@
 # Kịch bản bảo vệ BTL IT4653: Phát hiện té ngã từ chuỗi khung xương 2D
 
-*Bộ slide 35 trang (`Slide_bao_ve.pdf`, `Slide_bao_ve.pptx`: lời nói nằm ở phần ghi chú). Phần chính slide 1 đến 34 (khoảng 20 phút nếu nói khoảng 140 từ/phút), từ slide 35 là phụ lục, mở khi được hỏi. Mọi con số đọc từ `report/nguon/hinh/out/so_lieu.json` (sinh tự động từ `runs/`). Phân công người nói dưới đây là **đề xuất theo chương**; nhóm chỉnh lại theo phần mỗi người thực sự làm.*
+*Bộ slide 22 trang (`Slide_bao_ve.pdf`, `Slide_bao_ve.pptx`: lời nói nằm ở phần ghi chú), khoảng 15 phút. Mọi con số đọc từ `report/nguon/hinh/out/so_lieu.json` (sinh tự động từ `runs/`). Phân công người nói dưới đây là **đề xuất theo chương**; nhóm chỉnh lại theo phần mỗi người thực sự làm.*
 
 | Người nói | Phần phụ trách | Slide |
 |---|---|---|
-| **Nguyễn Mai Huy** | Mở đầu, tổng quan; chương 1 Giới thiệu; chương 2 Phân tích bài toán | 1 đến 10 |
-| **Đoàn Xuân Công Đạt** | Chương 3 Cơ sở lý thuyết; chương 4 Thiết kế và cài đặt | 11 đến 18 |
-| **Nguyễn Đức Nhẫn** | Chương 5 Kết quả; chương 6 Kết luận; tài liệu tham khảo; kết thúc | 19 đến 34 |
+| **Nguyễn Mai Huy** | Mở đầu; chương 1 Giới thiệu; chương 2 Phân tích bài toán | 1 đến 6 |
+| **Đoàn Xuân Công Đạt** | Chương 3 Cơ sở lý thuyết; chương 4 Thiết kế và cài đặt | 7 đến 11 |
+| **Nguyễn Đức Nhẫn** | Chương 5 Kết quả; chương 6 Kết luận; tài liệu tham khảo; kết thúc | 12 đến 22 |
 
 **Câu hỏi dự kiến** (gợi ý trả lời có trong báo cáo):
 
-- Vì sao không dùng accuracy? Video dài, ngã hiếm; một mô hình đúng 99% theo khung vẫn báo nhầm hàng chục lần mỗi giờ (mục 2.4).
-- Vì sao Transformer không tốt hơn? Cửa sổ chỉ 2 giây, tín hiệu ngã ngắn; DGNN đã trích phần lớn thông tin; dữ liệu chưa đủ lớn (mục 5.11).
-- Ngoài miền Transformer có tốt hơn không? Có dấu hiệu ở tập tại nhà và Le2i, nhưng nhỏ hơn dao động giữa các seed và đảo chiều trên URFD (mục 5.2, 5.5).
-- Vì sao chạy 5 seed? Với 3 seed, chênh lệch recall ở ngưỡng khóa tưởng như rõ ràng; thêm 2 seed thì biến mất (mục 5.4).
-- Làm sao biết mô hình không nhìn tương lai? Kiểm thử thay toàn bộ dữ liệu sau thời điểm t, dự đoán tại mọi thời điểm ≤ t không đổi (mục 4.3).
-- Vì sao chia theo người và test trên một góc camera? Tránh rò rỉ dáng người; 8 góc của một lần ngã không độc lập (mục 2.3).
-- Khác gì bài DGNN + LSTM gốc? Bài gốc dự đoán sớm trên URFD, accuracy theo khung; nhóm phát hiện trực tuyến, đánh giá theo sự kiện (mục 5.11).
+- Vì sao không dùng accuracy? Video dài, ngã hiếm; mô hình đúng 99% số cửa sổ vẫn báo nhầm hàng chục lần mỗi giờ (mục 2.1, 2.4).
+- Vì sao chia theo người và test trên một góc camera? Tránh rò rỉ dáng người; 8 góc quay một lần ngã không độc lập (mục 2.3).
+- Làm sao biết mô hình không nhìn tương lai? Kiểm thử thay dữ liệu sau thời điểm t bằng nhiễu, dự đoán tại mọi thời điểm ≤ t không đổi (mục 4.3).
+- Vì sao cảnh báo giả trên test cao hơn mục tiêu 1/giờ? Xác suất quá tự tin, ngưỡng phải sát 1, val chỉ 5 người (mục 5.3).
+- Vì sao Transformer không tốt hơn LSTM? Cú ngã ngắn, nằm gọn trong cửa sổ 2 giây; DGNN đã trích phần lớn thông tin; dữ liệu chưa lớn (mục 5.7).
+- TCN tốt ngang, vậy dùng DGNN làm gì? Nhóm theo hướng bài DGNN + LSTM gốc; kết quả cho thấy với dữ liệu này cấu trúc đồ thị chưa đem lại lợi thế rõ, TCN là lựa chọn thực dụng (mục 5.2, 5.7).
+- Làm sao giảm cảnh báo giả ở nhà? Bổ sung dữ liệu tại nhà và ADL khó (ngồi phịch xuống ghế), tăng cường góc nhìn, hiệu chỉnh xác suất (mục 5.7, 6.3).
 
 ---
 
-**[1]** (Huy) Em chào thầy. Nhóm em gồm ba thành viên: Nguyễn Mai Huy, Đoàn Xuân Công Đạt và Nguyễn Đức Nhẫn. Đề tài của nhóm là phát hiện té ngã từ chuỗi khung xương 2D, trọng tâm là so sánh hai cách mô hình hóa thời gian: Transformer và LSTM, trên cùng một mạng nơ-ron đồ thị có hướng.
+**[1]** (Huy) Em chào thầy. Nhóm em gồm ba thành viên: Nguyễn Mai Huy, Đoàn Xuân Công Đạt và Nguyễn Đức Nhẫn. Đề tài của nhóm là phát hiện té ngã từ chuỗi khung xương 2D.
 
-**[2]** Bài trình bày đi đúng sáu chương của báo cáo.
+**[2]** Bài trình bày đi theo sáu chương của báo cáo.
 
-**[3]** Đây là toàn bộ bài trong một slide. Câu hỏi chính: thay LSTM bằng Transformer có làm phát hiện ngã tốt hơn không. Trong miền thì không: PR-AUC trên test d04 gần như bằng nhau, và ở cùng mức cảnh báo giả thì recall như nhau. Ngoài miền, Transformer nhỉnh hơn trên tập quay tại nhà và Le2i, nhưng chênh lệch nhỏ hơn dao động giữa các seed và đảo chiều trên URFD. Theo tiêu chí chốt trước, trong miền không kết luận được, ngoài miền không kết luận được. Bù lại, attention cho thấy Transformer học cách nhìn lùi về tư thế trước ngã.
+**[3]** Té ngã là nguyên nhân hàng đầu gây chấn thương và tử vong do tai nạn ở người cao tuổi, khoảng 684 nghìn ca tử vong mỗi năm theo WHO. Người sống một mình có thể nằm hàng giờ trước khi được phát hiện. Nhóm dùng camera nhưng chỉ giữ khung xương 17 khớp, nên mô hình không nhìn thấy khuôn mặt hay căn phòng. Khi đó phát hiện ngã là bài toán phân loại chuỗi khung xương.
 
-**[4]** (Huy) Chương 1: giới thiệu đề tài.
+**[4]** Đầu vào là video từ một camera cố định, đầu ra là các cảnh báo ngã. Hệ thống phải chạy trực tuyến và nhân quả, tức chỉ dùng quá khứ. Yêu cầu là phát hiện được nhiều lần ngã, ít cảnh báo giả và cảnh báo nhanh. Mục tiêu của nhóm gồm ba phần: xây dựng pipeline hoàn chỉnh, cài đặt mô hình DGNN với mô-đun thời gian LSTM hoặc Transformer, và đánh giá nghiêm túc theo sự kiện, so với các mô hình tham chiếu.
 
-**[5]** Té ngã là nguyên nhân hàng đầu gây tử vong do tai nạn ở người cao tuổi, khoảng 684 nghìn ca mỗi năm theo WHO. Nhóm dùng camera nhưng chỉ giữ khung xương 17 khớp, nên mô hình không nhìn thấy khuôn mặt hay căn phòng.
+**[5]** Dữ liệu chính là SAFER-Activities: video quay trong lab bằng 8 camera, có nhãn từng khung, gồm ngã mô phỏng và nhiều hoạt động dễ nhầm. Test chính là góc d04 với 134 lần ngã. Để kiểm tra khả năng tổng quát, nhóm dùng ba tập ngoài miền: SAFER quay tại nhà, Le2i và URFD. Nhãn được gán theo ngữ cảnh: đoạn ngay trước và sau cú ngã được bỏ qua, còn các động tác chủ động như tự nằm xuống là mẫu khó mà mô hình phải phân biệt.
 
-**[6]** Đầu vào là video từ một camera cố định, đầu ra là cảnh báo ngã chạy trực tuyến, chỉ dùng quá khứ. Câu hỏi chính: giữ nguyên bộ trích đặc trưng DGNN, thay LSTM bằng Transformer thì có tốt hơn không. Để tránh diễn giải theo kết quả, tiêu chí thành công được ghi ra trước khi train.
+**[6]** Video dài và chưa cắt, phần lớn thời gian là sinh hoạt bình thường, nên đo độ chính xác theo khung không có ý nghĩa: một mô hình đúng 99 phần trăm số cửa sổ vẫn có thể báo nhầm hàng chục lần mỗi giờ. Nhóm đánh giá theo sự kiện: tỉ lệ lần ngã được báo, số cảnh báo giả mỗi giờ và độ trễ. PR-AUC không phụ thuộc ngưỡng nên dùng để so mô hình. Dữ liệu chia theo người, và ngưỡng được chọn trên val rồi khóa.
 
-**[7]** Chương 2: phân tích bài toán.
+**[7]** (Đạt) Em xin trình bày cơ sở lý thuyết. Mạng nơ-ron đồ thị có hướng, DGNN, biểu diễn khung xương thành một cây: mỗi xương là một cạnh đi từ khớp cha tới khớp con. Khác với GCN, cả khớp và xương đều mang đặc trưng. Mỗi khối cập nhật xương từ hai khớp đầu mút, rồi cập nhật khớp từ các xương đi vào và đi ra.
 
-**[8]** Dữ liệu chính là SAFER-Activities: 467 video lab quay bằng 8 camera, nhãn theo từng khung. Test chính là góc d04 với 134 lần ngã và 1,14 giờ sinh hoạt bình thường. Ba tập ngoài miền: SAFER quay tại nhà, Le2i và URFD.
+**[8]** Sau DGNN, mỗi khung thành một vector; mô-đun thời gian đọc chuỗi 30 vector. LSTM truyền thông tin tuần tự qua trạng thái ẩn, còn Transformer cho mỗi bước nhìn trực tiếp các bước trước nó. Mặt nạ nhân quả bảo đảm không nhìn tương lai. Với cửa sổ chỉ 30 khung, chưa rõ cách nào tốt hơn, nên nhóm thử cả hai. Ngoài ra nhóm so với luật thủ công, TCN và ST-GCN.
 
-**[9]** Nhãn được gán theo ngữ cảnh: ví dụ nằm sàn ngay sau ngã là vùng bỏ qua, còn chủ động nằm xuống là ADL khó. Dữ liệu chia theo người, và ngưỡng được chọn trên val rồi khóa.
+**[9]** Pipeline: YOLO-Pose lấy 17 khớp, đưa về 15 khung mỗi giây, điền khớp thiếu bằng giá trị quá khứ và tính đặc trưng. Cứ 0,2 giây mô hình xem 2 giây gần nhất và cho xác suất ngã. Cảnh báo chỉ phát khi 3 trong 5 lần cập nhật vượt ngưỡng, kèm thời gian khóa 10 giây. Mọi bước đều nhân quả và có kiểm thử tự động.
 
-**[10]** Video dài, chưa cắt, nên nhóm đánh giá theo sự kiện. Một mô hình đúng 99 phần trăm theo khung vẫn có thể báo nhầm hàng chục lần mỗi giờ. PR-AUC cửa sổ không phụ thuộc ngưỡng nên là thước đo chính để so hai biến thể.
+**[10]** DGNN ba khối xử lý từng khung độc lập; vector khung được ghép với đặc trưng toàn thân rồi đưa vào LSTM hoặc Transformer hai lớp. Hai biến thể có số tham số gần bằng nhau. Cửa sổ ngã chỉ khoảng 2 phần trăm dữ liệu, nên mỗi epoch lấy 10 cửa sổ sinh hoạt cho một cửa sổ ngã và tăng trọng số lớp ngã trong hàm mất mát.
 
-**[11]** (Đạt) Em xin trình bày chương 3: cơ sở lý thuyết.
+**[11]** Web app chạy toàn bộ pipeline trên video có nhãn, video tải lên hoặc camera. Ước lượng tư thế mất khoảng 33 mili-giây mỗi khung trên CPU, còn mô hình ngã chỉ một đến hai mili-giây, nên hệ thống chạy được thời gian thực ngay trên CPU.
 
-**[12]** DGNN biểu diễn khung xương thành đồ thị có hướng: mỗi xương là một cạnh từ khớp cha tới khớp con. Khác GCN, cả khớp và xương đều mang đặc trưng; mỗi khối cập nhật xương từ hai khớp đầu mút, rồi cập nhật khớp từ các xương vào và ra.
+**[12]** (Nhẫn) Em xin trình bày kết quả. Hình này so PR-AUC của năm mô hình trên các tập. Luật thủ công kém xa, PR-AUC trên d04 chỉ 0,453. Trong miền, bốn mô hình học sâu gần như ngang nhau, quanh 0,97. Ngoài miền, mọi mô hình đều giảm mạnh, tại nhà chỉ còn khoảng 0,53 đến 0,6, và không mô hình nào tốt nhất ở mọi tập.
 
-**[13]** LSTM truyền thông tin tuần tự qua trạng thái ẩn; Transformer cho mỗi bước nhìn thẳng mọi bước trước nó nhờ attention. Mặt nạ nhân quả bảo đảm bước i không nhìn tương lai. Với cửa sổ chỉ 30 khung, lợi thế này chưa chắc thành lợi ích đo được, nên cần đo.
+**[13]** Ở ngưỡng chọn trên val, các mô hình học sâu phát hiện khoảng 89 đến 90 phần trăm số lần ngã trên d04, với độ trễ dưới nửa giây, và vài cảnh báo giả trong 1,14 giờ. Luật thủ công chỉ phát hiện 0,201. Tại nhà, recall chỉ còn khoảng 0,5 và số cảnh báo giả tăng lên 7,35 đến 22,05 mỗi giờ: ngưỡng chọn trong miền không giữ được khi đổi môi trường.
 
-**[14]** Chương 4: thiết kế và cài đặt.
+**[14]** Hình này so các mô hình ở cùng số cảnh báo giả, để loại ảnh hưởng của việc chọn ngưỡng. Trong miền, khi chấp nhận khoảng 3 cảnh báo giả, các mô hình phát hiện 88 đến 92 phần trăm số lần ngã. Tại nhà, ngay cả khi chấp nhận 10 cảnh báo giả mỗi giờ, recall cũng dưới một nửa. Xác suất của các mô hình rất tự tin nên ngưỡng phải đặt sát 1; hiệu chỉnh xác suất là một hướng cải thiện.
 
-**[15]** Pipeline: YOLO-Pose lấy 17 khớp, đưa về 15 khung mỗi giây, điền khớp thiếu bằng giá trị quá khứ, tính đặc trưng, cứ 0,2 giây cho mô hình xem 2 giây gần nhất. Bộ hậu xử lý 3 trong 5 cộng khóa 10 giây biến xác suất thành cảnh báo.
+**[15]** So riêng hai mô-đun thời gian, mỗi mô hình 5 seed. Trong miền, PR-AUC và recall ở cùng mức cảnh báo giả gần như trùng nhau. Tại nhà, Transformer nhỉnh hơn và ít cảnh báo giả hơn, nhưng chênh lệch nhỏ hơn dao động giữa các seed và đảo chiều trên URFD. Khi mới có ba seed, nhóm từng thấy một chênh lệch recall tưởng rõ ràng, nhưng nó biến mất khi thêm seed, nên kết luận là chưa có bằng chứng Transformer tốt hơn LSTM.
 
-**[16]** Hai biến thể dùng chung DGNN từng khung và đầu ra; chỉ mô-đun thời gian khác nhau. Số tham số chênh khoảng 2 phần trăm, để so sánh công bằng. Một bộ kiểm thử thay toàn bộ dữ liệu tương lai và xác nhận dự đoán quá khứ không đổi.
+**[16]** Ưu điểm của Transformer là dễ diễn giải. Với cửa sổ sinh hoạt bình thường, bước cuối hơi nghiêng về các khung gần hiện tại. Với cửa sổ ngã, nó chú ý về các khung cũ hơn, tức tư thế đứng trước khi ngã. Mô hình học cách so tư thế hiện tại với tư thế trước đó, đúng với bản chất cú ngã là sự thay đổi nhanh từ đứng sang nằm.
 
-**[17]** Mọi siêu tham số cố định trước và giống nhau cho hai biến thể, không dò lưới, để không thiên vị bên nào. Cửa sổ ngã chỉ khoảng 2 phần trăm nên mỗi epoch lấy 10 cửa sổ ADL cho một cửa sổ ngã và tăng trọng số lớp dương.
+**[17]** Ví dụ 60 giây của một video test. Cả hai mô hình báo đúng mọi lần ngã trong vòng chưa tới một giây. Một số đỉnh xác suất ngắn xuất hiện nhưng không đủ 3 trong 5 lần cập nhật vượt ngưỡng nên không thành cảnh báo.
 
-**[18]** Nhóm có web app demo: chọn video có nhãn, tải video lên hoặc mở camera; giao diện vẽ khung xương, đồ thị xác suất, ngưỡng và các cảnh báo.
+**[18]** Phân tích lỗi trên tập tại nhà: nguồn cảnh báo giả lớn nhất là ngồi phịch xuống ghế hoặc sofa, khoảng 26,2 đến 32,2 lần mỗi seed, sau đó là đi lại. Đây là các động tác có hông hạ nhanh, rất giống pha đầu của cú ngã. Nhà thật có nhiều loại ghế và sofa hơn trong lab, nên đây là điểm cần bổ sung dữ liệu.
 
-**[19]** (Nhẫn) Em xin trình bày chương 5: kết quả và đánh giá.
+**[19]** Kết luận. Thứ nhất, hệ thống phát hiện ngã từ khung xương 2D hoạt động tốt trong miền và chạy được thời gian thực. Thứ hai, học sâu vượt xa luật thủ công, còn các kiến trúc học sâu khác nhau không nhiều. Thứ ba, LSTM và Transformer cho kết quả tương đương, Transformer dễ diễn giải hơn. Thứ tư, thách thức lớn nhất là khoảng cách miền khi chuyển sang môi trường gia đình.
 
-**[20]** Bảng kết quả chính, mỗi ô là LSTM gạch chéo Transformer, trung bình 5 seed. Trong miền, hai biến thể gần như trùng nhau ở cả PR-AUC, recall và cảnh báo giả. Ngoài miền, Transformer nhỉnh hơn trên tập quay tại nhà: PR-AUC cao hơn, recall cao hơn và ít cảnh báo giả hơn; trên Le2i PR-AUC cũng cao hơn; còn trên URFD thì ngược lại. Tuy vậy dao động giữa các seed ngoài miền lớn ngang chênh lệch.
+**[20]** Hạn chế: dữ liệu là ngã mô phỏng; xác suất quá tự tin và tập val nhỏ khiến ngưỡng dao động; số seed còn ít; và có thể mất pose lúc ngã. Hướng phát triển: bổ sung dữ liệu tại nhà và các động tác dễ nhầm, hiệu chỉnh xác suất, xử lý mất pose và thử nghiệm với người thật.
 
-**[21]** Đối chiếu với tiêu chí đã chốt trước khi train. Trong miền: không kết luận được. Về số, cả hai điều kiện đều thỏa, nhưng chênh lệch gần bằng không, nên chỉ nói được là hai biến thể tương đương. Ngoài miền: không kết luận được. Chênh lệch nghiêng về Transformer, PR-AUC tại nhà tăng +0,038, vượt mức 0,02 đặt ra, nhưng vẫn nhỏ hơn dao động giữa các seed.
+**[21]** Tài liệu tham khảo chính; danh sách đầy đủ trong báo cáo.
 
-**[22]** Để tách ảnh hưởng của ngưỡng, nhóm so các mô hình ở cùng một số cảnh báo giả. Trong miền, đường recall của hai biến thể gần như trùng nhau. Tại nhà, đường của Transformer nằm trên đường của LSTM ở hầu hết các mức, nhưng dải giữa các seed chồng lên nhau. Đường nét đứt là TCN: cao nhất trong miền, ngang Transformer tại nhà. Chấm tròn là điểm làm việc ở ngưỡng khóa trên val.
-
-**[23]** Đây là bài học về đánh giá. Khi mới có ba seed, recall trên d04 của Transformer thấp hơn LSTM 0,025, lớn hơn độ lệch chuẩn giữa các seed, nên tiêu chí trong miền khi đó là không đạt. Thêm hai seed, chênh lệch chỉ còn 0,006. Nguyên nhân: cả hai mô hình rất tự tin, vài cửa sổ ADL có xác suất ngã trên 0,995, nên ngưỡng phải đẩy sát 1, mà lưới ngưỡng chỉ tới 0,995; 5 run không đạt yêu cầu và phải chọn theo F1. Khi lặp lại giao thức với lưới mịn tới 0,99999, mọi run đều đạt và hai biến thể cho kết quả như nhau.
-
-**[24]** Khoảng tin cậy bootstrap lấy mẫu lại theo người hoặc theo video. Trong miền, mọi khoảng đều chứa 0, tức không khác nhau. Tại nhà, Transformer có recall cao hơn và ít cảnh báo giả hơn có ý nghĩa; trên Le2i, PR-AUC và recall cao hơn có ý nghĩa nhưng nhiều cảnh báo giả hơn; trên URFD, LSTM có PR-AUC cao hơn. Bootstrap không tính dao động do seed, mà dao động này ngoài miền lớn ngang chênh lệch, nên lợi thế ngoài miền của Transformer chỉ là dấu hiệu.
-
-**[25]** So với các mô hình tham chiếu chạy lại trong cùng điều kiện. Luật thủ công kém xa, PR-AUC trên d04 chỉ 0,453. Trong miền, TCN và ST-GCN nhỉnh hơn hai biến thể DGNN: PR-AUC 0,973 và 0,972. Ngoài miền không mô hình nào trội ở mọi tập: tại nhà, Transformer và TCN cao nhất; trên Le2i, ST-GCN và Transformer; trên URFD, ST-GCN cao vượt trội nhưng tập này chỉ có 30 lần ngã. TCN lại nhanh hơn các mô hình đồ thị hơn mười lần khi xử lý theo lô. Vậy với dữ liệu này, DGNN không đem lại lợi thế rõ ràng so với TCN đơn giản hơn.
-
-**[26]** Attention của Transformer cho thấy nó học điều hợp lý. Với cửa sổ sinh hoạt bình thường, lớp 2 hơi nghiêng về các khung gần hiện tại. Với cửa sổ ngã, nó chú ý về các khung cũ, tức tư thế đứng trước khi ngã; khoảng nhìn lùi trung bình 1,09 giây so với 0,92 giây. Hình bên phải: khi cú ngã diễn ra, mô hình càng nhìn lùi xa hơn. Ngã chính là sự thay đổi nhanh từ đứng sang nằm.
-
-**[27]** Ví dụ 60 giây của một video test. Cả hai biến thể báo đúng mọi lần ngã trong vòng chưa tới một giây. Các đỉnh xác suất ngắn bị luật 3 trong 5 chặn lại.
-
-**[28]** Ngoài miền, nguồn cảnh báo giả lớn nhất là ngồi phịch xuống ghế hoặc sofa, sau đó là đi lại. Transformer ít báo nhầm hơn chủ yếu khi đi lại, 6,8 so với 18,6 lần mỗi seed, và khi ngồi xuống; nhưng báo nhầm nhiều hơn một chút khi nằm xuống và cúi.
-
-**[29]** Mọi mô hình học sâu suy luận một cửa sổ trong một đến hai mili-giây trên một luồng CPU, rất nhỏ so với 200 mili-giây giữa hai lần cập nhật và so với khoảng 33 mili-giây mỗi khung của bước ước lượng tư thế. Transformer chậm hơn LSTM khoảng 13 phần trăm trên CPU. Nhóm chạy lại toàn bộ trên một máy khác: baseline luật cho số trùng khớp, PR-AUC của các mô hình học sâu lệch rất ít.
-
-**[30]** Chương 6: kết luận.
-
-**[31]** Kết luận. Thứ nhất, thay LSTM bằng Transformer không làm phát hiện ngã trong miền tốt hơn: hai biến thể tương đương. Thứ hai, ngoài miền có dấu hiệu Transformer tổng quát hóa tốt hơn, nhưng chưa đủ chắc chắn. Thứ ba, Transformer dễ diễn giải hơn nhờ attention. Thứ tư, vấn đề lớn nhất là khoảng cách miền, lớn hơn nhiều so với khác biệt giữa hai mô-đun thời gian. Và bài học về phương pháp: so mô hình theo sự kiện cần đủ seed và cần kiểm tra ở cùng điểm làm việc.
-
-**[32]** Hạn chế: dữ liệu là ngã mô phỏng; siêu tham số cố định; ngưỡng phụ thuộc val chỉ có 5 người và số seed còn ít; và mất pose lúc ngã. Hướng phát triển: hiệu chỉnh xác suất, cửa sổ dài hơn để dự đoán sớm, thêm seed và dữ liệu ngoài miền để kiểm chứng dấu hiệu của Transformer, và thử với webcam thật.
-
-**[33]** Tài liệu tham khảo chính; danh sách đầy đủ trong báo cáo.
-
-**[34]** Nhóm em xin cảm ơn thầy đã lắng nghe, và mong nhận được câu hỏi.
-
-**[35]** (Phụ lục, mở khi được hỏi) Đường học trên val của hai biến thể.
+**[22]** Nhóm em xin cảm ơn thầy đã lắng nghe, và mong nhận được câu hỏi.

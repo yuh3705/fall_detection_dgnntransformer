@@ -4,24 +4,21 @@ Nhóm: Nguyễn Mai Huy, Đoàn Xuân Công Đạt (20235030), Nguyễn Đức N
 
 | Tệp | Nội dung |
 | --- | --- |
-| `Bao_cao_BTL_IT4653.pdf` | Báo cáo theo khung `report_sample` (HUST): 6 chương, tài liệu tham khảo, phụ lục (tái lập, kết quả từng seed, đối chiếu lần chạy trước, phân công, khai báo dùng AI) |
-| `Slide_bao_ve.pdf` | Slide bảo vệ (16:9, theme HUST), đi theo đúng 6 chương của báo cáo; phụ lục ở cuối |
+| `Bao_cao_BTL_IT4653.pdf` | Báo cáo theo khung `report_sample` (HUST), 22 trang: 6 chương và tài liệu tham khảo (không có phụ lục). Bản rút gọn ngày 15/12/2026: trọng tâm là hệ thống phát hiện ngã; so sánh LSTM/Transformer chỉ là một mục ở Chương 5 |
+| `Slide_bao_ve.pdf` | Slide bảo vệ (16:9, theme HUST), 22 slide, khoảng 15 phút, đi theo đúng 6 chương của báo cáo |
 | `Slide_bao_ve.pptx` | Cùng bộ slide ở dạng PowerPoint sửa được (chữ, bảng là đối tượng PowerPoint; biểu đồ là ảnh); lời nói nằm ở ghi chú |
 | `Kich_ban_bao_ve.md` | Lời nói theo từng slide (phân công người nói là **đề xuất**) |
 
-**Cần nhóm bổ sung** (đánh dấu đỏ trong báo cáo): MSSV của Nguyễn Mai Huy và Nguyễn Đức Nhẫn
-(`nguon/bao_cao/sources/thong_tin_nhom.tex`), bảng phân công và tỉ lệ đóng góp (`nguon/bao_cao/sources/8_phuluc.tex`).
+**Cần nhóm bổ sung** (đánh dấu đỏ trên trang bìa): MSSV của Nguyễn Mai Huy và Nguyễn Đức Nhẫn
+(`nguon/bao_cao/sources/thong_tin_nhom.tex`).
 
-## Kết quả chính (E7, 5 seed mỗi biến thể)
+## Kết quả chính
 
-- Theo tiêu chí chốt trước: trong miền **không kết luận được**, ngoài miền **không kết luận được**, tức không có bằng chứng
-  DGNN + Transformer tốt hơn DGNN + LSTM.
-- Trong miền hai biến thể tương đương (PR-AUC d04 0,965 và 0,966; recall ở cùng mức cảnh báo giả 0,881 và 0,894).
-- Ngoài miền có dấu hiệu nghiêng về Transformer (tại nhà PR-AUC 0,595 so với 0,558, ít cảnh báo giả hơn; Le2i cao hơn),
-  nhưng nhỏ hơn dao động giữa các seed và đảo chiều trên URFD.
-- Với 3 seed đầu, recall d04 ở ngưỡng khóa của Transformer thấp hơn rõ (0,886 so với 0,910); thêm 2 seed hoặc chọn ngưỡng
-  bằng lưới mịn thì chênh lệch biến mất: kết luận ở ngưỡng khóa rất nhạy với giao thức chọn ngưỡng.
-- Attention: khi ngã, Transformer nhìn lùi về tư thế trước ngã. TCN nhỉnh hơn hai biến thể DGNN trong miền và nhanh hơn nhiều.
+- Trong miền (SAFER, test góc d04): các mô hình học sâu đạt PR-AUC khoảng 0,97, phát hiện khoảng 89–90% số lần ngã,
+  độ trễ dưới 0,5 giây; luật thủ công chỉ đạt PR-AUC 0,453.
+- Các kiến trúc học sâu (TCN, ST-GCN, DGNN + LSTM, DGNN + Transformer) khác nhau không nhiều; TCN nhỉnh hơn và nhanh nhất.
+- DGNN + LSTM và DGNN + Transformer tương đương (5 seed); Transformer nhỉnh hơn ở tập tại nhà nhưng chưa vượt dao động seed.
+- Khoảng cách miền là vấn đề lớn nhất: tại nhà PR-AUC còn 0,53–0,60, cảnh báo giả chủ yếu do ngồi phịch xuống ghế.
 
 ## Số liệu
 
@@ -32,7 +29,7 @@ Mọi con số trong báo cáo và slide được sinh từ `runs/` và `results
 ## Dựng lại (từ gốc dự án)
 
 ```bash
-# 1) Thí nghiệm + phân tích (xem Phụ lục A của báo cáo)
+# 1) Thí nghiệm + phân tích
 bash scripts/run_retrain_all.sh all
 python scripts/compare_runs.py --a e7_dgnn_lstm --b e7_dgnn_tf --seeds 0 1 2 3 4 --out results/e7_compare
 python scripts/attention_e7.py --runs runs/e7_dgnn_tf_s{0,1,2,3,4} --out results/e7_attention.npz
