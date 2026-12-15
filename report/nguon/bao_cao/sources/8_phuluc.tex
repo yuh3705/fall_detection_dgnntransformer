@@ -1,0 +1,80 @@
+\section{Tái lập kết quả}\label{app:taolap}
+
+Mọi số liệu, bảng và hình trong báo cáo được sinh tự động từ thư mục \texttt{runs/} bằng \texttt{report/nguon/hinh/ve\_hinh.py}; không có số nào gõ tay trong văn bản. Các bước tái lập (chạy từ gốc dự án):
+
+\begin{Verbatim}
+# 0) Môi trường: Python 3.10+, PyTorch có CUDA nếu có GPU
+pip install -r requirements.txt
+pytest -q                     # 29 kiểm thử phải qua
+
+# 1) Dữ liệu: data/processed/ (videos, segments, splits.csv)
+#    và data/pose/ (*.npz); xem docs/data.md
+#    (tải SAFER: scripts/download_safer.py; chuẩn hóa:
+#     build_manifest.py, convert_safer_pose.py)
+
+# 2) Thí nghiệm (song song theo seed; run đã có best.pt được bỏ qua)
+#    E7 seed 0-4 + luật, TCN, ST-GCN seed 0-2
+bash scripts/run_retrain_all.sh all
+
+# 3) Phân tích bổ sung
+python scripts/compare_runs.py --a e7_dgnn_lstm --b e7_dgnn_tf \
+       --seeds 0 1 2 3 4 --out results/e7_compare
+python scripts/attention_e7.py --runs runs/e7_dgnn_tf_s{0,1,2,3,4} \
+       --out results/e7_attention.npz
+python scripts/benchmark_speed.py --out results/speed.json
+python scripts/benchmark_pose.py <video> yolo26n-pose.pt \
+       results/pose_speed.json cpu     # và "0" cho GPU
+
+# 4) Báo cáo và slide (xem report/README.md)
+sh report/nguon/bao_cao/build.sh
+python report/nguon/slide/bao_ve.py
+\end{Verbatim}
+
+Mỗi run lưu \texttt{config.yaml} (cấu hình đầy đủ), \texttt{train\_log.csv}, \texttt{best.pt}, \texttt{threshold.json} (ngưỡng khóa trên val), dự đoán từng video ở \texttt{preds/} và chỉ số ở \texttt{metrics\_*.json}.
+
+\section{Kết quả từng seed}\label{app:seed}
+
+Bảng~\ref{tab:seed} ghi đủ kết quả từng run để người đọc tự kiểm tra trung bình và độ lệch chuẩn ở Chương~\ref{sec:ketqua}. Mỗi ô ghi PR-AUC cửa sổ · recall sự kiện · số cảnh báo giả (Le2i, URFD: PR-AUC · recall).
+
+\begin{table}[H]
+\centering\small
+\caption{Kết quả từng seed ở ngưỡng khóa trên val. $^\dagger$: không ngưỡng nào đạt FA/h $\le 1$ trên val, ngưỡng chọn theo F1.}
+\label{tab:seed}
+\resizebox{\linewidth}{!}{\input{generated/bang_seed.tex}}
+\end{table}
+
+\section{Đối chiếu với lần chạy trước}\label{app:goc}
+
+Nhóm đã chạy E7 một lần trước đó trên máy khác (RTX 4060 Laptop, ngày 07/12/2026, 3 seed). Bảng~\ref{tab:goc} đặt số của lần đó cạnh số chạy lại (seed 0–2) để đánh giá khả năng tái lập. Khác biệt đến từ phần cứng, phiên bản PyTorch/CUDA và tính không tất định của phép toán trên GPU; cùng một seed không cho trọng số giống hệt giữa hai máy.
+
+\begin{table}[H]
+\centering
+\caption{PR-AUC cửa sổ và recall sự kiện: lần chạy trước $\to$ lần chạy lại (trung bình seed 0–2).}
+\label{tab:goc}
+\IfFileExists{generated/bang_goc.tex}{\input{generated/bang_goc.tex}}{\textit{(chưa có)}}
+\end{table}
+
+PR-AUC cửa sổ, vốn không phụ thuộc ngưỡng, lệch tối đa \so{goc-maxd-main} trên SAFER và Le2i (\so{goc-maxd-urfd} trên URFD, chỉ 30 lần ngã). Recall ở ngưỡng khóa lệch nhiều hơn (tới \so{goc-maxd-recall}) vì ngưỡng chọn trên val nhảy giữa các nấc của lưới khi xác suất thay đổi chút ít; đây là một lý do nhóm chạy thêm seed 3 và 4 (Mục~\ref{sec:cungmuc}). Baseline luật thủ công, vốn tất định, cho kết quả trùng khớp tuyệt đối.
+
+\section{Phân công và khai báo sử dụng công cụ AI}\label{app:phancong}
+
+\subsection*{Phân công}
+
+\begin{table}[H]
+\centering
+\caption{Phân công công việc (nhóm điền phần đánh dấu đỏ).}
+\label{tab:phancong}
+\begin{tabularx}{\linewidth}{@{}lL{2.6cm}Yc@{}}
+\toprule
+Thành viên & MSSV & Công việc chính & Đóng góp \\
+\midrule
+Nguyễn Mai Huy & \MSSVHuy & \textcolor{hustred}{[bổ sung]} & \textcolor{hustred}{[\%]} \\
+Đoàn Xuân Công Đạt & 20235030 & \textcolor{hustred}{[bổ sung]} & \textcolor{hustred}{[\%]} \\
+Nguyễn Đức Nhẫn & \MSSVNhan & \textcolor{hustred}{[bổ sung]} & \textcolor{hustred}{[\%]} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{Khai báo sử dụng công cụ AI}
+
+Nhóm sử dụng trợ lý lập trình Claude Code (Anthropic) trong giai đoạn hoàn thiện: viết lại mô-đun \texttt{src/falldet/data/} bị thiếu theo giao diện của các kiểm thử có sẵn, sửa lỗi web app, viết các script phân tích bổ sung (\texttt{compare\_runs.py}, \texttt{attention\_e7.py}, \texttt{benchmark\_speed.py}, \texttt{run\_retrain\_all.sh}), điều phối việc chạy lại thí nghiệm, và soạn bản nháp báo cáo, slide. Mọi số liệu trong báo cáo được sinh từ kết quả chạy thật bằng script, không do công cụ AI viết tay. Nhóm chịu trách nhiệm kiểm tra nội dung, đối chiếu với mã nguồn và kết quả trước khi nộp.

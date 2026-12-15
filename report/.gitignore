@@ -1,0 +1,12 @@
+# file sinh ra khi dựng báo cáo / slide
+nguon/bao_cao/*.aux
+nguon/bao_cao/*.bbl
+nguon/bao_cao/*.blg
+nguon/bao_cao/*.lof
+nguon/bao_cao/*.lot
+nguon/bao_cao/*.out
+nguon/bao_cao/*.toc
+nguon/bao_cao/*.log
+nguon/bao_cao/main.pdf
+nguon/slide/out/
+nguon/slide/__pycache__/

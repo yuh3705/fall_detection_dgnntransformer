@@ -1,0 +1,151 @@
+% Báo cáo BTL IT4653, dựng theo khung report_sample (HUST). Biên dịch: XeLaTeX + BibTeX (xem build.sh).
+% Khác report_sample: bỏ inputenc[latin1]/fontenc (XeLaTeX dùng Unicode), bỏ matlab-prettifier (không cần),
+% font: TeX Gyre Termes / Heros / Liberation Mono thay Times New Roman / Arial / Courier New (máy Linux thường không có).
+\documentclass[12pt,oneside,a4paper]{article}
+\usepackage[margin=2.25cm,headheight=26pt,includeheadfoot]{geometry}
+\usepackage[english]{babel}
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Termes}[Ligatures=TeX] % thay Times New Roman (cùng kiểu chữ, có đủ dấu tiếng Việt)
+\setsansfont{TeX Gyre Heros}[Ligatures=TeX]  % thay Arial
+\setmonofont{Liberation Mono}[Scale=0.85]  % thay Courier New (cùng kích thước ký tự)
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{titlesec}
+\usepackage{titling}
+\usepackage{changepage}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{tocloft}
+\usepackage{setspace}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{indentfirst}
+\usepackage{lscape}
+\usepackage[flushleft]{threeparttable}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,shapes.geometric,backgrounds}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{hustred}{HTML}{CE1628}
+\definecolor{navy}{HTML}{003366}
+\definecolor{lightnavy}{HTML}{E8F0FB}
+\definecolor{lightred}{HTML}{FBE9EB}
+\definecolor{lightgreen}{HTML}{E7F5EC}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlength{\arrayrulewidth}{0.3mm}
+\setlength{\tabcolsep}{5pt}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3pt}
+% Tiếng Việt không ngắt từ bằng gạch nối
+\hyphenpenalty=10000 \exhyphenpenalty=10000 \emergencystretch=3em
+
+% --- header / footer như report_sample ---
+\pagestyle{fancy}
+\fancyhf{}
+\title{IT4653 - Báo cáo Bài tập lớn}
+\makeatletter\let\Title\@title\makeatother
+\lhead{\Title}
+\rhead{\nouppercase{\rightmark}}
+\rfoot{\includegraphics[height=0.8cm]{root/logoHUST.png}}
+\cfoot{\thepage}
+\renewcommand{\headrulewidth}{1pt}
+\renewcommand{\footrulewidth}{1pt}
+\setlength{\footskip}{50pt}
+
+\renewcommand{\labelitemi}{$\bullet$}
+\renewcommand{\labelitemii}{$\circ$}
+\setlist{itemsep=2pt,topsep=4pt}
+
+\lstset{basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,frame=single,
+        framesep=4pt,rulecolor=\color{gray!60},backgroundcolor=\color{gray!6},keepspaces=true}
+% fancyvrb cho khối mã có tiếng Việt (listings đảo thứ tự ký tự Unicode dưới XeLaTeX)
+\usepackage{fancyvrb}
+\fvset{frame=single,framesep=4pt,rulecolor=\color{gray!60},fontsize=\small}
+
+\addto\captionsenglish{%
+  \renewcommand{\contentsname}{Mục lục}%
+  \renewcommand{\listfigurename}{Danh sách hình vẽ}%
+  \renewcommand{\listtablename}{Danh sách bảng}%
+  \renewcommand{\refname}{Tài liệu tham khảo}%
+  \renewcommand{\figurename}{Hình}%
+  \renewcommand{\tablename}{Bảng}%
+  \renewcommand{\appendixname}{Phụ lục}}
+\captionsetup{font=small,labelfont=bf,labelsep=period}
+\numberwithin{figure}{section}
+\numberwithin{table}{section}
+\numberwithin{equation}{section}
+
+% Hộp ghi chú
+\newcommand{\hopy}[2]{\par\smallskip\noindent\fcolorbox{navy}{lightnavy}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\textbf{#1.} #2}}\par\smallskip}
+
+% Thông tin nhóm (MSSV còn thiếu điền ở đây)
+\input{sources/thong_tin_nhom.tex}
+% Số liệu sinh tự động từ runs/ (nguon/hinh/ve_hinh.py); không gõ số tay
+\input{generated/so_lieu.tex}
+
+\begin{document}
+\pagenumbering{roman}
+\input{sources/0_frontpage.tex}
+
+\newpage
+\thispagestyle{fancy}
+\input{sources/0_tomtat.tex}
+
+\newpage
+\setcounter{tocdepth}{2}
+\tableofcontents
+\newpage
+\listoffigures
+\listoftables
+
+\newpage
+\pagenumbering{arabic}
+\section{Giới thiệu đề tài}\label{sec:gioithieu}
+\input{sources/1}
+
+\newpage
+\section{Phân tích bài toán}\label{sec:phantich}
+\input{sources/2}
+
+\newpage
+\section{Cơ sở lý thuyết và thuật toán}\label{sec:lythuyet}
+\input{sources/3}
+
+\newpage
+\section{Thiết kế và cài đặt hệ thống}\label{sec:thietke}
+\input{sources/4}
+
+\newpage
+\section{Kết quả, đánh giá}\label{sec:ketqua}
+\input{sources/5}
+
+\newpage
+\section{Kết luận và hướng phát triển}\label{sec:ketluan}
+\input{sources/6}
+
+\newpage
+\phantomsection
+\addcontentsline{toc}{section}{Tài liệu tham khảo}
+\markright{Tài liệu tham khảo}
+\bibliographystyle{plain}
+\bibliography{document}
+
+\newpage
+\appendix
+\renewcommand{\thesection}{\Alph{section}}
+\input{sources/8_phuluc}
+
+\label{endOfDoc}
+\end{document}

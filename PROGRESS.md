@@ -24,7 +24,8 @@ Lệnh chạy chi tiết: `docs/run_plan.md`. Dữ liệu: `docs/data_audit.md`.
 | So sánh với bài báo (Wang & Deng 2024) | ✅ | TCN hơn ở mọi tập; `docs/paper_wang2024.md` |
 | E6: chưng cất ensemble → TCN nhỏ | ✅ | 3 seed, GPU; đạt tiêu chí chốt trước; mục 3 E6, `docs/improvement_distill.md` |
 | E7: DGNN + Transformer so với DGNN + LSTM | ✅ | 3 seed, GPU; không kết luận được (ngang nhau); `docs/improvement_dgnn_transformer.md` |
-| Báo cáo, slide | ⬜ | Dàn ý ở cuối `docs/run_plan.md` |
+| E7 chạy lại 5 seed (RTX 3060) + TCN, ST-GCN, luật | ✅ | Vẫn không kết luận được; 3 seed đầu cho chênh lệch recall giả do lưới ngưỡng; `report/README.md` |
+| Báo cáo, slide | ✅ | `report/` (Bao_cao_BTL_IT4653.pdf, Slide_bao_ve.pdf/.pptx, Kich_ban_bao_ve.md) |
 
 Tất cả số liệu dưới đây: TCN/GCN train trên GPU (RTX 4060 Laptop, conda `torchenv`, torch 2.6.0+cu124), seed 0, 1, 2.
 Các run cũ train trên CPU giữ ở `runs_cpu/` (không dùng trong báo cáo).
@@ -431,6 +432,7 @@ Trước khi chạy dài: tắt Riot Vanguard (Exit Vanguard ở khay hệ thố
 | --- | --- |
 | 27/11/2026 | Tái hiện Wang & Deng 2024 (random forest 2 tầng) × 3 seed; E6: chưng cất ensemble → TCN × 3 seed, đạt tiêu chí |
 | 07/12/2026 | E7: DGNN + Transformer vs DGNN + LSTM × 3 seed (`src/falldet/models/dgnn.py`, 29 test); không kết luận được, cả hai không vượt TCN |
+| 15/12/2026 | Dựng lại `src/falldet/data/` (bị thiếu); chạy lại E7 × 5 seed, TCN/ST-GCN × 3 seed, luật trên RTX 3060; bootstrap, attention, lưới ngưỡng mịn, tốc độ; báo cáo + slide ở `report/` |
 | 08/11/2026 | Tải SAFER (phần nhẹ), sửa adapter (dòng trống, nhiều góc, tập tại nhà), chuyển pose, kiểm tra pose bằng mắt |
 | 08/11/2026 | Chạy thử TCN 3 epoch → sửa cách chọn ngưỡng (mọi góc val) và lưới ngưỡng |
 | 08–09/11/2026 | E1 + E2 seed 0 trên CPU (TCN, GCN, luật lần 1) |

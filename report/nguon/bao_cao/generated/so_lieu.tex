@@ -1,0 +1,506 @@
+% Sinh tự động bởi report/nguon/hinh/ve_hinh.py; đừng sửa tay.
+\providecommand{\so}[1]{\ifcsname SO:#1\endcsname\csname SO:#1\endcsname\else\textbf{\textcolor{red}{??#1}}\fi}
+\expandafter\def\csname SO:att-adl-l1-last15\endcsname{62\%}
+\expandafter\def\csname SO:att-adl-l1-last5\endcsname{26\%}
+\expandafter\def\csname SO:att-adl-l2-last15\endcsname{55\%}
+\expandafter\def\csname SO:att-adl-l2-last5\endcsname{18\%}
+\expandafter\def\csname SO:att-back-adl-l1\endcsname{0,82}
+\expandafter\def\csname SO:att-back-adl-l2\endcsname{0,92}
+\expandafter\def\csname SO:att-back-fall-l1\endcsname{1,15}
+\expandafter\def\csname SO:att-back-fall-l2\endcsname{1,09}
+\expandafter\def\csname SO:att-fall-l1-last15\endcsname{39\%}
+\expandafter\def\csname SO:att-fall-l1-last5\endcsname{13\%}
+\expandafter\def\csname SO:att-fall-l2-last15\endcsname{41\%}
+\expandafter\def\csname SO:att-fall-l2-last5\endcsname{13\%}
+\expandafter\def\csname SO:att-nseeds\endcsname{5}
+\expandafter\def\csname SO:att-padl\endcsname{0,0001}
+\expandafter\def\csname SO:att-pfall\endcsname{0,999}
+\expandafter\def\csname SO:boot-all-fah\endcsname{-0,13 [-0,56; 0,15]}
+\expandafter\def\csname SO:boot-all-prauc\endcsname{+0,005 [-0,001; 0,013]}
+\expandafter\def\csname SO:boot-all-recall\endcsname{+0,011 [-0,008; 0,027]}
+\expandafter\def\csname SO:boot-d04-fah\endcsname{+0,18 [-0,90; 1,63]}
+\expandafter\def\csname SO:boot-d04-prauc\endcsname{+0,001 [-0,003; 0,007]}
+\expandafter\def\csname SO:boot-d04-recall\endcsname{-0,006 [-0,033; 0,014]}
+\expandafter\def\csname SO:boot-home-fah\endcsname{-5,07 [-7,34; -3,05]}
+\expandafter\def\csname SO:boot-home-prauc\endcsname{+0,038 [-0,009; 0,092]}
+\expandafter\def\csname SO:boot-home-recall\endcsname{+0,028 [0,014; 0,044]}
+\expandafter\def\csname SO:boot-le2i-fah\endcsname{+6,12 [0,68; 12,67]}
+\expandafter\def\csname SO:boot-le2i-prauc\endcsname{+0,025 [0,009; 0,042]}
+\expandafter\def\csname SO:boot-le2i-recall\endcsname{+0,051 [0,014; 0,089]}
+\expandafter\def\csname SO:boot-urfd-fah\endcsname{+17,74 [-4,21; 41,63]}
+\expandafter\def\csname SO:boot-urfd-prauc\endcsname{-0,036 [-0,066; -0,006]}
+\expandafter\def\csname SO:boot-urfd-recall\endcsname{+0,073 [-0,016; 0,171]}
+\expandafter\def\csname SO:boot-val-fah\endcsname{+0,04 [-0,71; 0,36]}
+\expandafter\def\csname SO:boot-val-prauc\endcsname{-0,003 [-0,015; 0,004]}
+\expandafter\def\csname SO:boot-val-recall\endcsname{+0,023 [-0,022; 0,032]}
+\expandafter\def\csname SO:d04-events\endcsname{134}
+\expandafter\def\csname SO:e7-fallback\endcsname{DGNN + LSTM seed 1, DGNN + LSTM seed 2, DGNN + LSTM seed 3, DGNN + Transformer seed 3, DGNN + Transformer seed 4}
+\expandafter\def\csname SO:e7-fallback-n\endcsname{5}
+\expandafter\def\csname SO:fatype-lstm-bend\endcsname{2,4}
+\expandafter\def\csname SO:fatype-lstm-lyingdown\endcsname{3,2}
+\expandafter\def\csname SO:fatype-lstm-sitdown\endcsname{32,2}
+\expandafter\def\csname SO:fatype-lstm-walk\endcsname{18,6}
+\expandafter\def\csname SO:fatype-tf-bend\endcsname{3,8}
+\expandafter\def\csname SO:fatype-tf-lyingdown\endcsname{5,4}
+\expandafter\def\csname SO:fatype-tf-sitdown\endcsname{26,2}
+\expandafter\def\csname SO:fatype-tf-walk\endcsname{6,8}
+\expandafter\def\csname SO:gcn-all-fa\endcsname{11,7 $\pm$ 4,6}
+\expandafter\def\csname SO:gcn-all-fa-m\endcsname{11,7}
+\expandafter\def\csname SO:gcn-all-fa-seeds\endcsname{9/9/17}
+\expandafter\def\csname SO:gcn-all-fah\endcsname{1,28 $\pm$ 0,51}
+\expandafter\def\csname SO:gcn-all-fah-m\endcsname{1,28}
+\expandafter\def\csname SO:gcn-all-lat\endcsname{0,51 $\pm$ 0,02}
+\expandafter\def\csname SO:gcn-all-lat-m\endcsname{0,51}
+\expandafter\def\csname SO:gcn-all-prauc\endcsname{0,946 $\pm$ 0,003}
+\expandafter\def\csname SO:gcn-all-prauc-m\endcsname{0,946}
+\expandafter\def\csname SO:gcn-all-recall\endcsname{0,880 $\pm$ 0,006}
+\expandafter\def\csname SO:gcn-all-recall-m\endcsname{0,880}
+\expandafter\def\csname SO:gcn-all-th\endcsname{0,993 $\pm$ 0,003}
+\expandafter\def\csname SO:gcn-all-th-m\endcsname{0,993}
+\expandafter\def\csname SO:gcn-cpu-ms\endcsname{2,16}
+\expandafter\def\csname SO:gcn-d04-fa\endcsname{1,3 $\pm$ 0,6}
+\expandafter\def\csname SO:gcn-d04-fa-m\endcsname{1,3}
+\expandafter\def\csname SO:gcn-d04-fa-seeds\endcsname{1/2/1}
+\expandafter\def\csname SO:gcn-d04-fah\endcsname{1,17 $\pm$ 0,51}
+\expandafter\def\csname SO:gcn-d04-fah-m\endcsname{1,17}
+\expandafter\def\csname SO:gcn-d04-lat\endcsname{0,44 $\pm$ 0,02}
+\expandafter\def\csname SO:gcn-d04-lat-m\endcsname{0,44}
+\expandafter\def\csname SO:gcn-d04-prauc\endcsname{0,972 $\pm$ 0,001}
+\expandafter\def\csname SO:gcn-d04-prauc-m\endcsname{0,972}
+\expandafter\def\csname SO:gcn-d04-recall\endcsname{0,891 $\pm$ 0,011}
+\expandafter\def\csname SO:gcn-d04-recall-m\endcsname{0,891}
+\expandafter\def\csname SO:gcn-d04-th\endcsname{0,993 $\pm$ 0,003}
+\expandafter\def\csname SO:gcn-d04-th-m\endcsname{0,993}
+\expandafter\def\csname SO:gcn-gpu-ms\endcsname{1,05}
+\expandafter\def\csname SO:gcn-home-fa\endcsname{22,3 $\pm$ 9,3}
+\expandafter\def\csname SO:gcn-home-fa-m\endcsname{22,3}
+\expandafter\def\csname SO:gcn-home-fa-seeds\endcsname{18/16/33}
+\expandafter\def\csname SO:gcn-home-fah\endcsname{7,35 $\pm$ 3,06}
+\expandafter\def\csname SO:gcn-home-fah-m\endcsname{7,35}
+\expandafter\def\csname SO:gcn-home-lat\endcsname{0,53 $\pm$ 0,02}
+\expandafter\def\csname SO:gcn-home-lat-m\endcsname{0,53}
+\expandafter\def\csname SO:gcn-home-prauc\endcsname{0,528 $\pm$ 0,006}
+\expandafter\def\csname SO:gcn-home-prauc-m\endcsname{0,528}
+\expandafter\def\csname SO:gcn-home-recall\endcsname{0,436 $\pm$ 0,024}
+\expandafter\def\csname SO:gcn-home-recall-m\endcsname{0,436}
+\expandafter\def\csname SO:gcn-home-th\endcsname{0,993 $\pm$ 0,003}
+\expandafter\def\csname SO:gcn-home-th-m\endcsname{0,993}
+\expandafter\def\csname SO:gcn-le2i-fa\endcsname{3,7 $\pm$ 1,5}
+\expandafter\def\csname SO:gcn-le2i-fa-m\endcsname{3,7}
+\expandafter\def\csname SO:gcn-le2i-fa-seeds\endcsname{5/2/4}
+\expandafter\def\csname SO:gcn-le2i-fah\endcsname{10,20 $\pm$ 4,25}
+\expandafter\def\csname SO:gcn-le2i-fah-m\endcsname{10,20}
+\expandafter\def\csname SO:gcn-le2i-lat\endcsname{0,53 $\pm$ 0,02}
+\expandafter\def\csname SO:gcn-le2i-lat-m\endcsname{0,53}
+\expandafter\def\csname SO:gcn-le2i-prauc\endcsname{0,869 $\pm$ 0,010}
+\expandafter\def\csname SO:gcn-le2i-prauc-m\endcsname{0,869}
+\expandafter\def\csname SO:gcn-le2i-recall\endcsname{0,700 $\pm$ 0,050}
+\expandafter\def\csname SO:gcn-le2i-recall-m\endcsname{0,700}
+\expandafter\def\csname SO:gcn-le2i-th\endcsname{0,993 $\pm$ 0,003}
+\expandafter\def\csname SO:gcn-le2i-th-m\endcsname{0,993}
+\expandafter\def\csname SO:gcn-params\endcsname{158.218}
+\expandafter\def\csname SO:gcn-urfd-fa\endcsname{0,3 $\pm$ 0,6}
+\expandafter\def\csname SO:gcn-urfd-fa-m\endcsname{0,3}
+\expandafter\def\csname SO:gcn-urfd-fa-seeds\endcsname{1/0/0}
+\expandafter\def\csname SO:gcn-urfd-fah\endcsname{3,70 $\pm$ 6,40}
+\expandafter\def\csname SO:gcn-urfd-fah-m\endcsname{3,70}
+\expandafter\def\csname SO:gcn-urfd-lat\endcsname{1,02 $\pm$ 0,13}
+\expandafter\def\csname SO:gcn-urfd-lat-m\endcsname{1,02}
+\expandafter\def\csname SO:gcn-urfd-prauc\endcsname{0,566 $\pm$ 0,037}
+\expandafter\def\csname SO:gcn-urfd-prauc-m\endcsname{0,566}
+\expandafter\def\csname SO:gcn-urfd-recall\endcsname{0,356 $\pm$ 0,096}
+\expandafter\def\csname SO:gcn-urfd-recall-m\endcsname{0,356}
+\expandafter\def\csname SO:gcn-urfd-th\endcsname{0,993 $\pm$ 0,003}
+\expandafter\def\csname SO:gcn-urfd-th-m\endcsname{0,993}
+\expandafter\def\csname SO:gcn-val-fa\endcsname{4,0 $\pm$ 0,0}
+\expandafter\def\csname SO:gcn-val-fa-m\endcsname{4,0}
+\expandafter\def\csname SO:gcn-val-fa-seeds\endcsname{4/4/4}
+\expandafter\def\csname SO:gcn-val-fah\endcsname{0,82 $\pm$ 0,00}
+\expandafter\def\csname SO:gcn-val-fah-m\endcsname{0,82}
+\expandafter\def\csname SO:gcn-val-lat\endcsname{0,51 $\pm$ 0,01}
+\expandafter\def\csname SO:gcn-val-lat-m\endcsname{0,51}
+\expandafter\def\csname SO:gcn-val-prauc\endcsname{0,904 $\pm$ 0,000}
+\expandafter\def\csname SO:gcn-val-prauc-m\endcsname{0,904}
+\expandafter\def\csname SO:gcn-val-recall\endcsname{0,746 $\pm$ 0,008}
+\expandafter\def\csname SO:gcn-val-recall-m\endcsname{0,746}
+\expandafter\def\csname SO:gcn-val-th\endcsname{0,993 $\pm$ 0,003}
+\expandafter\def\csname SO:gcn-val-th-m\endcsname{0,993}
+\expandafter\def\csname SO:goc-maxd-main\endcsname{0,011}
+\expandafter\def\csname SO:goc-maxd-recall\endcsname{0,047}
+\expandafter\def\csname SO:goc-maxd-urfd\endcsname{0,027}
+\expandafter\def\csname SO:lstm-all-fa\endcsname{31,0 $\pm$ 13,0}
+\expandafter\def\csname SO:lstm-all-fa-m\endcsname{31,0}
+\expandafter\def\csname SO:lstm-all-fa-seeds\endcsname{30/28/35/49/13}
+\expandafter\def\csname SO:lstm-all-fah\endcsname{3,41 $\pm$ 1,43}
+\expandafter\def\csname SO:lstm-all-fah-m\endcsname{3,41}
+\expandafter\def\csname SO:lstm-all-lat\endcsname{0,53 $\pm$ 0,05}
+\expandafter\def\csname SO:lstm-all-lat-m\endcsname{0,53}
+\expandafter\def\csname SO:lstm-all-prauc\endcsname{0,934 $\pm$ 0,006}
+\expandafter\def\csname SO:lstm-all-prauc-m\endcsname{0,934}
+\expandafter\def\csname SO:lstm-all-recall\endcsname{0,863 $\pm$ 0,051}
+\expandafter\def\csname SO:lstm-all-recall-m\endcsname{0,863}
+\expandafter\def\csname SO:lstm-all-th\endcsname{0,992 $\pm$ 0,003}
+\expandafter\def\csname SO:lstm-all-th-m\endcsname{0,992}
+\expandafter\def\csname SO:lstm-cpu-ms\endcsname{1,33}
+\expandafter\def\csname SO:lstm-d04-fa\endcsname{4,2 $\pm$ 1,6}
+\expandafter\def\csname SO:lstm-d04-fa-m\endcsname{4,2}
+\expandafter\def\csname SO:lstm-d04-fa-seeds\endcsname{3/5/6/5/2}
+\expandafter\def\csname SO:lstm-d04-fah\endcsname{3,69 $\pm$ 1,44}
+\expandafter\def\csname SO:lstm-d04-fah-m\endcsname{3,69}
+\expandafter\def\csname SO:lstm-d04-lat\endcsname{0,46 $\pm$ 0,06}
+\expandafter\def\csname SO:lstm-d04-lat-m\endcsname{0,46}
+\expandafter\def\csname SO:lstm-d04-prauc\endcsname{0,965 $\pm$ 0,004}
+\expandafter\def\csname SO:lstm-d04-prauc-m\endcsname{0,965}
+\expandafter\def\csname SO:lstm-d04-recall\endcsname{0,896 $\pm$ 0,038}
+\expandafter\def\csname SO:lstm-d04-recall-m\endcsname{0,896}
+\expandafter\def\csname SO:lstm-d04-th\endcsname{0,992 $\pm$ 0,003}
+\expandafter\def\csname SO:lstm-d04-th-m\endcsname{0,992}
+\expandafter\def\csname SO:lstm-gpu-ms\endcsname{1,57}
+\expandafter\def\csname SO:lstm-home-adl995\endcsname{0,77 $\pm$ 0,35\%}
+\expandafter\def\csname SO:lstm-home-fa\endcsname{67,0 $\pm$ 33,9}
+\expandafter\def\csname SO:lstm-home-fa-m\endcsname{67,0}
+\expandafter\def\csname SO:lstm-home-fa-seeds\endcsname{55/69/73/116/22}
+\expandafter\def\csname SO:lstm-home-fah\endcsname{22,05 $\pm$ 11,17}
+\expandafter\def\csname SO:lstm-home-fah-m\endcsname{22,05}
+\expandafter\def\csname SO:lstm-home-lat\endcsname{0,55 $\pm$ 0,03}
+\expandafter\def\csname SO:lstm-home-lat-m\endcsname{0,55}
+\expandafter\def\csname SO:lstm-home-prauc\endcsname{0,558 $\pm$ 0,040}
+\expandafter\def\csname SO:lstm-home-prauc-m\endcsname{0,558}
+\expandafter\def\csname SO:lstm-home-recall\endcsname{0,483 $\pm$ 0,044}
+\expandafter\def\csname SO:lstm-home-recall-m\endcsname{0,483}
+\expandafter\def\csname SO:lstm-home-th\endcsname{0,992 $\pm$ 0,003}
+\expandafter\def\csname SO:lstm-home-th-m\endcsname{0,992}
+\expandafter\def\csname SO:lstm-le2i-fa\endcsname{4,0 $\pm$ 1,4}
+\expandafter\def\csname SO:lstm-le2i-fa-m\endcsname{4,0}
+\expandafter\def\csname SO:lstm-le2i-fa-seeds\endcsname{4/6/4/4/2}
+\expandafter\def\csname SO:lstm-le2i-fah\endcsname{11,12 $\pm$ 3,93}
+\expandafter\def\csname SO:lstm-le2i-fah-m\endcsname{11,12}
+\expandafter\def\csname SO:lstm-le2i-lat\endcsname{0,51 $\pm$ 0,04}
+\expandafter\def\csname SO:lstm-le2i-lat-m\endcsname{0,51}
+\expandafter\def\csname SO:lstm-le2i-prauc\endcsname{0,842 $\pm$ 0,022}
+\expandafter\def\csname SO:lstm-le2i-prauc-m\endcsname{0,842}
+\expandafter\def\csname SO:lstm-le2i-recall\endcsname{0,760 $\pm$ 0,013}
+\expandafter\def\csname SO:lstm-le2i-recall-m\endcsname{0,760}
+\expandafter\def\csname SO:lstm-le2i-th\endcsname{0,992 $\pm$ 0,003}
+\expandafter\def\csname SO:lstm-le2i-th-m\endcsname{0,992}
+\expandafter\def\csname SO:lstm-params\endcsname{104.321}
+\expandafter\def\csname SO:lstm-urfd-fa\endcsname{4,0 $\pm$ 3,4}
+\expandafter\def\csname SO:lstm-urfd-fa-m\endcsname{4,0}
+\expandafter\def\csname SO:lstm-urfd-fa-seeds\endcsname{2/3/3/10/2}
+\expandafter\def\csname SO:lstm-urfd-fah\endcsname{44,35 $\pm$ 37,60}
+\expandafter\def\csname SO:lstm-urfd-fah-m\endcsname{44,35}
+\expandafter\def\csname SO:lstm-urfd-lat\endcsname{0,99 $\pm$ 0,13}
+\expandafter\def\csname SO:lstm-urfd-lat-m\endcsname{0,99}
+\expandafter\def\csname SO:lstm-urfd-prauc\endcsname{0,338 $\pm$ 0,038}
+\expandafter\def\csname SO:lstm-urfd-prauc-m\endcsname{0,338}
+\expandafter\def\csname SO:lstm-urfd-recall\endcsname{0,393 $\pm$ 0,064}
+\expandafter\def\csname SO:lstm-urfd-recall-m\endcsname{0,393}
+\expandafter\def\csname SO:lstm-urfd-th\endcsname{0,992 $\pm$ 0,003}
+\expandafter\def\csname SO:lstm-urfd-th-m\endcsname{0,992}
+\expandafter\def\csname SO:lstm-val-adl995\endcsname{0,09 $\pm$ 0,04\%}
+\expandafter\def\csname SO:lstm-val-fa\endcsname{7,4 $\pm$ 4,0}
+\expandafter\def\csname SO:lstm-val-fa-m\endcsname{7,4}
+\expandafter\def\csname SO:lstm-val-fa-seeds\endcsname{4/11/7/12/3}
+\expandafter\def\csname SO:lstm-val-fah\endcsname{1,52 $\pm$ 0,83}
+\expandafter\def\csname SO:lstm-val-fah-m\endcsname{1,52}
+\expandafter\def\csname SO:lstm-val-lat\endcsname{0,54 $\pm$ 0,04}
+\expandafter\def\csname SO:lstm-val-lat-m\endcsname{0,54}
+\expandafter\def\csname SO:lstm-val-prauc\endcsname{0,908 $\pm$ 0,006}
+\expandafter\def\csname SO:lstm-val-prauc-m\endcsname{0,908}
+\expandafter\def\csname SO:lstm-val-recall\endcsname{0,776 $\pm$ 0,056}
+\expandafter\def\csname SO:lstm-val-recall-m\endcsname{0,776}
+\expandafter\def\csname SO:lstm-val-th\endcsname{0,992 $\pm$ 0,003}
+\expandafter\def\csname SO:lstm-val-th-m\endcsname{0,992}
+\expandafter\def\csname SO:luoimin-lstm-d04-fa\endcsname{2,8}
+\expandafter\def\csname SO:luoimin-lstm-d04-recall\endcsname{0,885 $\pm$ 0,033}
+\expandafter\def\csname SO:luoimin-lstm-home-fa\endcsname{15,1}
+\expandafter\def\csname SO:luoimin-lstm-home-recall\endcsname{0,457 $\pm$ 0,039}
+\expandafter\def\csname SO:luoimin-lstm-ok\endcsname{5/5}
+\expandafter\def\csname SO:luoimin-tcn-d04-fa\endcsname{1,3}
+\expandafter\def\csname SO:luoimin-tcn-d04-recall\endcsname{0,913 $\pm$ 0,035}
+\expandafter\def\csname SO:luoimin-tcn-home-fa\endcsname{9,2}
+\expandafter\def\csname SO:luoimin-tcn-home-recall\endcsname{0,472 $\pm$ 0,018}
+\expandafter\def\csname SO:luoimin-tcn-ok\endcsname{3/3}
+\expandafter\def\csname SO:luoimin-tf-d04-fa\endcsname{3,2}
+\expandafter\def\csname SO:luoimin-tf-d04-recall\endcsname{0,882 $\pm$ 0,019}
+\expandafter\def\csname SO:luoimin-tf-home-fa\endcsname{12,8}
+\expandafter\def\csname SO:luoimin-tf-home-recall\endcsname{0,467 $\pm$ 0,048}
+\expandafter\def\csname SO:luoimin-tf-ok\endcsname{5/5}
+\expandafter\def\csname SO:match-lstm-all\endcsname{0,835 $\pm$ 0,020}
+\expandafter\def\csname SO:match-lstm-d04\endcsname{0,881 $\pm$ 0,025}
+\expandafter\def\csname SO:match-lstm-home\endcsname{0,424 $\pm$ 0,029}
+\expandafter\def\csname SO:match-tcn-all\endcsname{0,886 $\pm$ 0,024}
+\expandafter\def\csname SO:match-tcn-d04\endcsname{0,923 $\pm$ 0,037}
+\expandafter\def\csname SO:match-tcn-home\endcsname{0,470 $\pm$ 0,032}
+\expandafter\def\csname SO:match-tf-all\endcsname{0,851 $\pm$ 0,030}
+\expandafter\def\csname SO:match-tf-d04\endcsname{0,894 $\pm$ 0,014}
+\expandafter\def\csname SO:match-tf-home\endcsname{0,460 $\pm$ 0,053}
+\expandafter\def\csname SO:n-seeds\endcsname{5}
+\expandafter\def\csname SO:pose-cpu-ms\endcsname{33}
+\expandafter\def\csname SO:pose-gpu-ms\endcsname{7,3}
+\expandafter\def\csname SO:rule-all-fa\endcsname{12,0}
+\expandafter\def\csname SO:rule-all-fa-m\endcsname{12,0}
+\expandafter\def\csname SO:rule-all-fah\endcsname{1,32}
+\expandafter\def\csname SO:rule-all-fah-m\endcsname{1,32}
+\expandafter\def\csname SO:rule-all-lat\endcsname{1,03}
+\expandafter\def\csname SO:rule-all-lat-m\endcsname{1,03}
+\expandafter\def\csname SO:rule-all-prauc\endcsname{0,345}
+\expandafter\def\csname SO:rule-all-prauc-m\endcsname{0,345}
+\expandafter\def\csname SO:rule-all-recall\endcsname{0,104}
+\expandafter\def\csname SO:rule-all-recall-m\endcsname{0,104}
+\expandafter\def\csname SO:rule-all-th\endcsname{0,650}
+\expandafter\def\csname SO:rule-all-th-m\endcsname{0,650}
+\expandafter\def\csname SO:rule-all-tp\endcsname{111}
+\expandafter\def\csname SO:rule-d04-fa\endcsname{1,0}
+\expandafter\def\csname SO:rule-d04-fa-m\endcsname{1,0}
+\expandafter\def\csname SO:rule-d04-fah\endcsname{0,88}
+\expandafter\def\csname SO:rule-d04-fah-m\endcsname{0,88}
+\expandafter\def\csname SO:rule-d04-lat\endcsname{1,02}
+\expandafter\def\csname SO:rule-d04-lat-m\endcsname{1,02}
+\expandafter\def\csname SO:rule-d04-prauc\endcsname{0,453}
+\expandafter\def\csname SO:rule-d04-prauc-m\endcsname{0,453}
+\expandafter\def\csname SO:rule-d04-recall\endcsname{0,201}
+\expandafter\def\csname SO:rule-d04-recall-m\endcsname{0,201}
+\expandafter\def\csname SO:rule-d04-th\endcsname{0,650}
+\expandafter\def\csname SO:rule-d04-th-m\endcsname{0,650}
+\expandafter\def\csname SO:rule-d04-tp\endcsname{27}
+\expandafter\def\csname SO:rule-home-fa\endcsname{20,0}
+\expandafter\def\csname SO:rule-home-fa-m\endcsname{20,0}
+\expandafter\def\csname SO:rule-home-fah\endcsname{6,58}
+\expandafter\def\csname SO:rule-home-fah-m\endcsname{6,58}
+\expandafter\def\csname SO:rule-home-lat\endcsname{1,17}
+\expandafter\def\csname SO:rule-home-lat-m\endcsname{1,17}
+\expandafter\def\csname SO:rule-home-prauc\endcsname{0,205}
+\expandafter\def\csname SO:rule-home-prauc-m\endcsname{0,205}
+\expandafter\def\csname SO:rule-home-recall\endcsname{0,141}
+\expandafter\def\csname SO:rule-home-recall-m\endcsname{0,141}
+\expandafter\def\csname SO:rule-home-th\endcsname{0,650}
+\expandafter\def\csname SO:rule-home-th-m\endcsname{0,650}
+\expandafter\def\csname SO:rule-home-tp\endcsname{38}
+\expandafter\def\csname SO:rule-le2i-fa\endcsname{0,0}
+\expandafter\def\csname SO:rule-le2i-fa-m\endcsname{0,0}
+\expandafter\def\csname SO:rule-le2i-fah\endcsname{0,00}
+\expandafter\def\csname SO:rule-le2i-fah-m\endcsname{0,00}
+\expandafter\def\csname SO:rule-le2i-lat\endcsname{1,00}
+\expandafter\def\csname SO:rule-le2i-lat-m\endcsname{1,00}
+\expandafter\def\csname SO:rule-le2i-prauc\endcsname{0,748}
+\expandafter\def\csname SO:rule-le2i-prauc-m\endcsname{0,748}
+\expandafter\def\csname SO:rule-le2i-recall\endcsname{0,141}
+\expandafter\def\csname SO:rule-le2i-recall-m\endcsname{0,141}
+\expandafter\def\csname SO:rule-le2i-th\endcsname{0,650}
+\expandafter\def\csname SO:rule-le2i-th-m\endcsname{0,650}
+\expandafter\def\csname SO:rule-le2i-tp\endcsname{14}
+\expandafter\def\csname SO:rule-urfd-fa\endcsname{2,0}
+\expandafter\def\csname SO:rule-urfd-fa-m\endcsname{2,0}
+\expandafter\def\csname SO:rule-urfd-fah\endcsname{22,17}
+\expandafter\def\csname SO:rule-urfd-fah-m\endcsname{22,17}
+\expandafter\def\csname SO:rule-urfd-lat\endcsname{1,47}
+\expandafter\def\csname SO:rule-urfd-lat-m\endcsname{1,47}
+\expandafter\def\csname SO:rule-urfd-prauc\endcsname{0,250}
+\expandafter\def\csname SO:rule-urfd-prauc-m\endcsname{0,250}
+\expandafter\def\csname SO:rule-urfd-recall\endcsname{0,067}
+\expandafter\def\csname SO:rule-urfd-recall-m\endcsname{0,067}
+\expandafter\def\csname SO:rule-urfd-th\endcsname{0,650}
+\expandafter\def\csname SO:rule-urfd-th-m\endcsname{0,650}
+\expandafter\def\csname SO:rule-urfd-tp\endcsname{2}
+\expandafter\def\csname SO:rule-val-fa\endcsname{4,0}
+\expandafter\def\csname SO:rule-val-fa-m\endcsname{4,0}
+\expandafter\def\csname SO:rule-val-fah\endcsname{0,82}
+\expandafter\def\csname SO:rule-val-fah-m\endcsname{0,82}
+\expandafter\def\csname SO:rule-val-lat\endcsname{1,03}
+\expandafter\def\csname SO:rule-val-lat-m\endcsname{1,03}
+\expandafter\def\csname SO:rule-val-prauc\endcsname{0,360}
+\expandafter\def\csname SO:rule-val-prauc-m\endcsname{0,360}
+\expandafter\def\csname SO:rule-val-recall\endcsname{0,137}
+\expandafter\def\csname SO:rule-val-recall-m\endcsname{0,137}
+\expandafter\def\csname SO:rule-val-th\endcsname{0,650}
+\expandafter\def\csname SO:rule-val-th-m\endcsname{0,650}
+\expandafter\def\csname SO:rule-val-tp\endcsname{90}
+\expandafter\def\csname SO:s3-boot-d04-recall\endcsname{-0,025 [-0,042; -0,010]}
+\expandafter\def\csname SO:s3-d04-fah-delta\endcsname{-1,46}
+\expandafter\def\csname SO:s3-d04-fah-sd\endcsname{1,34}
+\expandafter\def\csname SO:s3-d04-recall-delta\endcsname{-0,025}
+\expandafter\def\csname SO:s3-d04-recall-sd\endcsname{0,019}
+\expandafter\def\csname SO:s3-fallback-n\endcsname{2}
+\expandafter\def\csname SO:s3-lstm-d04-fah\endcsname{4,10}
+\expandafter\def\csname SO:s3-lstm-d04-recall\endcsname{0,910}
+\expandafter\def\csname SO:s3-tf-d04-fah\endcsname{2,64}
+\expandafter\def\csname SO:s3-tf-d04-recall\endcsname{0,886}
+\expandafter\def\csname SO:tcn-all-fa\endcsname{20,3 $\pm$ 14,2}
+\expandafter\def\csname SO:tcn-all-fa-m\endcsname{20,3}
+\expandafter\def\csname SO:tcn-all-fa-seeds\endcsname{4/27/30}
+\expandafter\def\csname SO:tcn-all-fah\endcsname{2,23 $\pm$ 1,56}
+\expandafter\def\csname SO:tcn-all-fah-m\endcsname{2,23}
+\expandafter\def\csname SO:tcn-all-lat\endcsname{0,53 $\pm$ 0,07}
+\expandafter\def\csname SO:tcn-all-lat-m\endcsname{0,53}
+\expandafter\def\csname SO:tcn-all-prauc\endcsname{0,940 $\pm$ 0,010}
+\expandafter\def\csname SO:tcn-all-prauc-m\endcsname{0,940}
+\expandafter\def\csname SO:tcn-all-recall\endcsname{0,877 $\pm$ 0,050}
+\expandafter\def\csname SO:tcn-all-recall-m\endcsname{0,877}
+\expandafter\def\csname SO:tcn-all-th\endcsname{0,983 $\pm$ 0,006}
+\expandafter\def\csname SO:tcn-all-th-m\endcsname{0,983}
+\expandafter\def\csname SO:tcn-cpu-ms\endcsname{0,95}
+\expandafter\def\csname SO:tcn-d04-fa\endcsname{2,0 $\pm$ 1,7}
+\expandafter\def\csname SO:tcn-d04-fa-m\endcsname{2,0}
+\expandafter\def\csname SO:tcn-d04-fa-seeds\endcsname{0/3/3}
+\expandafter\def\csname SO:tcn-d04-fah\endcsname{1,76 $\pm$ 1,52}
+\expandafter\def\csname SO:tcn-d04-fah-m\endcsname{1,76}
+\expandafter\def\csname SO:tcn-d04-lat\endcsname{0,48 $\pm$ 0,08}
+\expandafter\def\csname SO:tcn-d04-lat-m\endcsname{0,48}
+\expandafter\def\csname SO:tcn-d04-prauc\endcsname{0,973 $\pm$ 0,007}
+\expandafter\def\csname SO:tcn-d04-prauc-m\endcsname{0,973}
+\expandafter\def\csname SO:tcn-d04-recall\endcsname{0,903 $\pm$ 0,039}
+\expandafter\def\csname SO:tcn-d04-recall-m\endcsname{0,903}
+\expandafter\def\csname SO:tcn-d04-th\endcsname{0,983 $\pm$ 0,006}
+\expandafter\def\csname SO:tcn-d04-th-m\endcsname{0,983}
+\expandafter\def\csname SO:tcn-gpu-ms\endcsname{0,96}
+\expandafter\def\csname SO:tcn-home-adl995\endcsname{0,26 $\pm$ 0,13\%}
+\expandafter\def\csname SO:tcn-home-fa\endcsname{48,3 $\pm$ 34,3}
+\expandafter\def\csname SO:tcn-home-fa-m\endcsname{48,3}
+\expandafter\def\csname SO:tcn-home-fa-seeds\endcsname{17/43/85}
+\expandafter\def\csname SO:tcn-home-fah\endcsname{15,90 $\pm$ 11,29}
+\expandafter\def\csname SO:tcn-home-fah-m\endcsname{15,90}
+\expandafter\def\csname SO:tcn-home-lat\endcsname{0,63 $\pm$ 0,09}
+\expandafter\def\csname SO:tcn-home-lat-m\endcsname{0,63}
+\expandafter\def\csname SO:tcn-home-prauc\endcsname{0,589 $\pm$ 0,013}
+\expandafter\def\csname SO:tcn-home-prauc-m\endcsname{0,589}
+\expandafter\def\csname SO:tcn-home-recall\endcsname{0,484 $\pm$ 0,056}
+\expandafter\def\csname SO:tcn-home-recall-m\endcsname{0,484}
+\expandafter\def\csname SO:tcn-home-th\endcsname{0,983 $\pm$ 0,006}
+\expandafter\def\csname SO:tcn-home-th-m\endcsname{0,983}
+\expandafter\def\csname SO:tcn-le2i-fa\endcsname{3,3 $\pm$ 3,5}
+\expandafter\def\csname SO:tcn-le2i-fa-m\endcsname{3,3}
+\expandafter\def\csname SO:tcn-le2i-fa-seeds\endcsname{0/3/7}
+\expandafter\def\csname SO:tcn-le2i-fah\endcsname{9,27 $\pm$ 9,77}
+\expandafter\def\csname SO:tcn-le2i-fah-m\endcsname{9,27}
+\expandafter\def\csname SO:tcn-le2i-lat\endcsname{0,52 $\pm$ 0,08}
+\expandafter\def\csname SO:tcn-le2i-lat-m\endcsname{0,52}
+\expandafter\def\csname SO:tcn-le2i-prauc\endcsname{0,851 $\pm$ 0,030}
+\expandafter\def\csname SO:tcn-le2i-prauc-m\endcsname{0,851}
+\expandafter\def\csname SO:tcn-le2i-recall\endcsname{0,791 $\pm$ 0,160}
+\expandafter\def\csname SO:tcn-le2i-recall-m\endcsname{0,791}
+\expandafter\def\csname SO:tcn-le2i-th\endcsname{0,983 $\pm$ 0,006}
+\expandafter\def\csname SO:tcn-le2i-th-m\endcsname{0,983}
+\expandafter\def\csname SO:tcn-params\endcsname{102.273}
+\expandafter\def\csname SO:tcn-urfd-fa\endcsname{4,0 $\pm$ 4,4}
+\expandafter\def\csname SO:tcn-urfd-fa-m\endcsname{4,0}
+\expandafter\def\csname SO:tcn-urfd-fa-seeds\endcsname{1/2/9}
+\expandafter\def\csname SO:tcn-urfd-fah\endcsname{44,35 $\pm$ 48,33}
+\expandafter\def\csname SO:tcn-urfd-fah-m\endcsname{44,35}
+\expandafter\def\csname SO:tcn-urfd-lat\endcsname{1,22 $\pm$ 0,13}
+\expandafter\def\csname SO:tcn-urfd-lat-m\endcsname{1,22}
+\expandafter\def\csname SO:tcn-urfd-prauc\endcsname{0,238 $\pm$ 0,012}
+\expandafter\def\csname SO:tcn-urfd-prauc-m\endcsname{0,238}
+\expandafter\def\csname SO:tcn-urfd-recall\endcsname{0,267 $\pm$ 0,120}
+\expandafter\def\csname SO:tcn-urfd-recall-m\endcsname{0,267}
+\expandafter\def\csname SO:tcn-urfd-th\endcsname{0,983 $\pm$ 0,006}
+\expandafter\def\csname SO:tcn-urfd-th-m\endcsname{0,983}
+\expandafter\def\csname SO:tcn-val-adl995\endcsname{0,05 $\pm$ 0,04\%}
+\expandafter\def\csname SO:tcn-val-fa\endcsname{6,3 $\pm$ 5,9}
+\expandafter\def\csname SO:tcn-val-fa-m\endcsname{6,3}
+\expandafter\def\csname SO:tcn-val-fa-seeds\endcsname{2/4/13}
+\expandafter\def\csname SO:tcn-val-fah\endcsname{1,30 $\pm$ 1,20}
+\expandafter\def\csname SO:tcn-val-fah-m\endcsname{1,30}
+\expandafter\def\csname SO:tcn-val-lat\endcsname{0,57 $\pm$ 0,06}
+\expandafter\def\csname SO:tcn-val-lat-m\endcsname{0,57}
+\expandafter\def\csname SO:tcn-val-prauc\endcsname{0,902 $\pm$ 0,004}
+\expandafter\def\csname SO:tcn-val-prauc-m\endcsname{0,902}
+\expandafter\def\csname SO:tcn-val-recall\endcsname{0,769 $\pm$ 0,070}
+\expandafter\def\csname SO:tcn-val-recall-m\endcsname{0,769}
+\expandafter\def\csname SO:tcn-val-th\endcsname{0,983 $\pm$ 0,006}
+\expandafter\def\csname SO:tcn-val-th-m\endcsname{0,983}
+\expandafter\def\csname SO:tf-all-fa\endcsname{29,8 $\pm$ 11,6}
+\expandafter\def\csname SO:tf-all-fa-m\endcsname{29,8}
+\expandafter\def\csname SO:tf-all-fa-seeds\endcsname{13/27/30/34/45}
+\expandafter\def\csname SO:tf-all-fah\endcsname{3,27 $\pm$ 1,27}
+\expandafter\def\csname SO:tf-all-fah-m\endcsname{3,27}
+\expandafter\def\csname SO:tf-all-lat\endcsname{0,47 $\pm$ 0,03}
+\expandafter\def\csname SO:tf-all-lat-m\endcsname{0,47}
+\expandafter\def\csname SO:tf-all-prauc\endcsname{0,939 $\pm$ 0,005}
+\expandafter\def\csname SO:tf-all-prauc-m\endcsname{0,939}
+\expandafter\def\csname SO:tf-all-recall\endcsname{0,874 $\pm$ 0,015}
+\expandafter\def\csname SO:tf-all-recall-m\endcsname{0,874}
+\expandafter\def\csname SO:tf-all-th\endcsname{0,986 $\pm$ 0,008}
+\expandafter\def\csname SO:tf-all-th-m\endcsname{0,986}
+\expandafter\def\csname SO:tf-cpu-ms\endcsname{1,50}
+\expandafter\def\csname SO:tf-d04-fa\endcsname{4,4 $\pm$ 2,1}
+\expandafter\def\csname SO:tf-d04-fa-m\endcsname{4,4}
+\expandafter\def\csname SO:tf-d04-fa-seeds\endcsname{2/4/3/6/7}
+\expandafter\def\csname SO:tf-d04-fah\endcsname{3,87 $\pm$ 1,82}
+\expandafter\def\csname SO:tf-d04-fah-m\endcsname{3,87}
+\expandafter\def\csname SO:tf-d04-lat\endcsname{0,42 $\pm$ 0,02}
+\expandafter\def\csname SO:tf-d04-lat-m\endcsname{0,42}
+\expandafter\def\csname SO:tf-d04-prauc\endcsname{0,966 $\pm$ 0,003}
+\expandafter\def\csname SO:tf-d04-prauc-m\endcsname{0,966}
+\expandafter\def\csname SO:tf-d04-recall\endcsname{0,890 $\pm$ 0,014}
+\expandafter\def\csname SO:tf-d04-recall-m\endcsname{0,890}
+\expandafter\def\csname SO:tf-d04-th\endcsname{0,986 $\pm$ 0,008}
+\expandafter\def\csname SO:tf-d04-th-m\endcsname{0,986}
+\expandafter\def\csname SO:tf-gpu-ms\endcsname{2,10}
+\expandafter\def\csname SO:tf-home-adl995\endcsname{0,49 $\pm$ 0,21\%}
+\expandafter\def\csname SO:tf-home-fa\endcsname{51,6 $\pm$ 16,4}
+\expandafter\def\csname SO:tf-home-fa-m\endcsname{51,6}
+\expandafter\def\csname SO:tf-home-fa-seeds\endcsname{35/42/45/60/76}
+\expandafter\def\csname SO:tf-home-fah\endcsname{16,98 $\pm$ 5,40}
+\expandafter\def\csname SO:tf-home-fah-m\endcsname{16,98}
+\expandafter\def\csname SO:tf-home-lat\endcsname{0,64 $\pm$ 0,05}
+\expandafter\def\csname SO:tf-home-lat-m\endcsname{0,64}
+\expandafter\def\csname SO:tf-home-prauc\endcsname{0,595 $\pm$ 0,051}
+\expandafter\def\csname SO:tf-home-prauc-m\endcsname{0,595}
+\expandafter\def\csname SO:tf-home-recall\endcsname{0,511 $\pm$ 0,063}
+\expandafter\def\csname SO:tf-home-recall-m\endcsname{0,511}
+\expandafter\def\csname SO:tf-home-th\endcsname{0,986 $\pm$ 0,008}
+\expandafter\def\csname SO:tf-home-th-m\endcsname{0,986}
+\expandafter\def\csname SO:tf-le2i-fa\endcsname{6,2 $\pm$ 2,8}
+\expandafter\def\csname SO:tf-le2i-fa-m\endcsname{6,2}
+\expandafter\def\csname SO:tf-le2i-fa-seeds\endcsname{2/5/8/9/7}
+\expandafter\def\csname SO:tf-le2i-fah\endcsname{17,24 $\pm$ 7,72}
+\expandafter\def\csname SO:tf-le2i-fah-m\endcsname{17,24}
+\expandafter\def\csname SO:tf-le2i-lat\endcsname{0,55 $\pm$ 0,05}
+\expandafter\def\csname SO:tf-le2i-lat-m\endcsname{0,55}
+\expandafter\def\csname SO:tf-le2i-prauc\endcsname{0,867 $\pm$ 0,016}
+\expandafter\def\csname SO:tf-le2i-prauc-m\endcsname{0,867}
+\expandafter\def\csname SO:tf-le2i-recall\endcsname{0,810 $\pm$ 0,055}
+\expandafter\def\csname SO:tf-le2i-recall-m\endcsname{0,810}
+\expandafter\def\csname SO:tf-le2i-th\endcsname{0,986 $\pm$ 0,008}
+\expandafter\def\csname SO:tf-le2i-th-m\endcsname{0,986}
+\expandafter\def\csname SO:tf-params\endcsname{106.753}
+\expandafter\def\csname SO:tf-urfd-fa\endcsname{5,6 $\pm$ 4,0}
+\expandafter\def\csname SO:tf-urfd-fa-m\endcsname{5,6}
+\expandafter\def\csname SO:tf-urfd-fa-seeds\endcsname{0/6/4/11/7}
+\expandafter\def\csname SO:tf-urfd-fah\endcsname{62,09 $\pm$ 44,76}
+\expandafter\def\csname SO:tf-urfd-fah-m\endcsname{62,09}
+\expandafter\def\csname SO:tf-urfd-lat\endcsname{1,08 $\pm$ 0,16}
+\expandafter\def\csname SO:tf-urfd-lat-m\endcsname{1,08}
+\expandafter\def\csname SO:tf-urfd-prauc\endcsname{0,302 $\pm$ 0,024}
+\expandafter\def\csname SO:tf-urfd-prauc-m\endcsname{0,302}
+\expandafter\def\csname SO:tf-urfd-recall\endcsname{0,467 $\pm$ 0,033}
+\expandafter\def\csname SO:tf-urfd-recall-m\endcsname{0,467}
+\expandafter\def\csname SO:tf-urfd-th\endcsname{0,986 $\pm$ 0,008}
+\expandafter\def\csname SO:tf-urfd-th-m\endcsname{0,986}
+\expandafter\def\csname SO:tf-val-adl995\endcsname{0,11 $\pm$ 0,03\%}
+\expandafter\def\csname SO:tf-val-fa\endcsname{7,6 $\pm$ 6,8}
+\expandafter\def\csname SO:tf-val-fa-m\endcsname{7,6}
+\expandafter\def\csname SO:tf-val-fa-seeds\endcsname{2/4/2/15/15}
+\expandafter\def\csname SO:tf-val-fah\endcsname{1,56 $\pm$ 1,39}
+\expandafter\def\csname SO:tf-val-fah-m\endcsname{1,56}
+\expandafter\def\csname SO:tf-val-lat\endcsname{0,50 $\pm$ 0,04}
+\expandafter\def\csname SO:tf-val-lat-m\endcsname{0,50}
+\expandafter\def\csname SO:tf-val-prauc\endcsname{0,905 $\pm$ 0,008}
+\expandafter\def\csname SO:tf-val-prauc-m\endcsname{0,905}
+\expandafter\def\csname SO:tf-val-recall\endcsname{0,799 $\pm$ 0,043}
+\expandafter\def\csname SO:tf-val-recall-m\endcsname{0,799}
+\expandafter\def\csname SO:tf-val-th\endcsname{0,986 $\pm$ 0,008}
+\expandafter\def\csname SO:tf-val-th-m\endcsname{0,986}
+\expandafter\def\csname SO:tieuchi-t1\endcsname{không kết luận được}
+\expandafter\def\csname SO:tieuchi-t1a\endcsname{không kết luận được}
+\expandafter\def\csname SO:tieuchi-t1b\endcsname{không kết luận được}
+\expandafter\def\csname SO:tieuchi-t2\endcsname{không kết luận được}
+\expandafter\def\csname SO:tieuchi-t2a\endcsname{không kết luận được}
+\expandafter\def\csname SO:tieuchi-t2b\endcsname{không kết luận được}
+\newcommand{\EpochSec}{63}
+\newcommand{\NumParamsLSTM}{104.321}
+\newcommand{\NumParamsTF}{106.753}
+\newcommand{\NumSeedsEseven}{5}
+\newcommand{\NumTrainNeg}{493.785}
+\newcommand{\NumTrainPos}{11.494}

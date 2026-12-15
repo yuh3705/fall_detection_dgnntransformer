@@ -1,0 +1,10 @@
+\begin{tabular}{@{}lcccccc@{}}\toprule
+ & \multicolumn{2}{c}{PR-AUC cửa sổ} & \multicolumn{2}{c}{Recall sự kiện} & \multicolumn{2}{c}{FA/h (số FA)} \\\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Tập & LSTM & Transformer & LSTM & Transformer & LSTM & Transformer \\\midrule
+Val (mọi góc) & 0,908 $\pm$ 0,006 & 0,905 $\pm$ 0,008 & 0,776 $\pm$ 0,056 & 0,799 $\pm$ 0,043 & 1,52 (7,4) & 1,56 (7,6) \\
+Test d04 & 0,965 $\pm$ 0,004 & 0,966 $\pm$ 0,003 & 0,896 $\pm$ 0,038 & 0,890 $\pm$ 0,014 & 3,69 (4,2) & 3,87 (4,4) \\
+Test mọi góc & 0,934 $\pm$ 0,006 & 0,939 $\pm$ 0,005 & 0,863 $\pm$ 0,051 & 0,874 $\pm$ 0,015 & 3,41 (31,0) & 3,27 (29,8) \\
+Tại nhà & 0,558 $\pm$ 0,040 & 0,595 $\pm$ 0,051 & 0,483 $\pm$ 0,044 & 0,511 $\pm$ 0,063 & 22,05 (67,0) & 16,98 (51,6) \\
+Le2i & 0,842 $\pm$ 0,022 & 0,867 $\pm$ 0,016 & 0,760 $\pm$ 0,013 & 0,810 $\pm$ 0,055 & 4,0 FA & 6,2 FA \\
+URFD & 0,338 $\pm$ 0,038 & 0,302 $\pm$ 0,024 & 0,393 $\pm$ 0,064 & 0,467 $\pm$ 0,033 & 4,0 FA & 5,6 FA \\
+\bottomrule\end{tabular}
