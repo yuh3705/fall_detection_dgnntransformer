@@ -1,0 +1,12 @@
+/* Nền tối thiểu để deck chạy độc lập (không cần website). Các biến màu dùng bởi deck.css. */
+:root{--bg:#f7f8fb;--panel:#fff;--text:#1a1d29;--muted:#5b6072;--border:#e2e5ee;--accent:#ce1628;--accent2:#8a0f1f;
+  --code:#eef1fb;--shadow:0 2px 10px rgba(20,25,50,.06)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.6}
+.wrap{max-width:1180px;margin:0 auto;padding:16px 20px}
+img{max-width:100%}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+th{background:var(--code)}
+.callout{border-radius:12px;padding:14px 16px;margin:14px 0;border:1px solid var(--border)}
+h1{font-size:1.6rem;margin:6px 0 4px}

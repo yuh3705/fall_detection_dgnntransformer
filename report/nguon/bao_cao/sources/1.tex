@@ -1,0 +1,51 @@
+\subsection{Bối cảnh và động lực}
+
+Té ngã là một trong những nguyên nhân hàng đầu gây chấn thương và tử vong do tai nạn ở người cao tuổi; theo Tổ chức Y tế Thế giới, mỗi năm có khoảng 684 nghìn ca tử vong do ngã trên toàn cầu \cite{who2021falls}. Hậu quả của một lần ngã phụ thuộc nhiều vào thời gian người ngã được phát hiện và hỗ trợ: người sống một mình có thể nằm trên sàn nhiều giờ trước khi có người biết. Vì vậy, một hệ thống tự động phát hiện ngã và phát cảnh báo ngay khi sự việc xảy ra có giá trị thực tế lớn.
+
+Các hướng tiếp cận phổ biến gồm cảm biến đeo (gia tốc kế), cảm biến môi trường (áp suất sàn, radar) và camera \cite{mubashir2013survey}. Cảm biến đeo phụ thuộc vào việc người dùng nhớ đeo và sạc thiết bị; camera thì không đòi hỏi người dùng làm gì, nhưng làm dấy lên lo ngại về quyền riêng tư. Một cách dung hòa là chỉ dùng \textbf{khung xương} (vị trí các khớp cơ thể) trích từ ảnh: mô hình phân loại không nhìn thấy khuôn mặt hay môi trường, dữ liệu gọn (17 khớp $\times$ 3 giá trị mỗi khung) và ít phụ thuộc vào trang phục, ánh sáng.
+
+Từ chuỗi khung xương, bài toán phát hiện ngã trở thành bài toán \emph{phân loại chuỗi thời gian có cấu trúc đồ thị}: trong mỗi khung, các khớp nối với nhau theo cấu trúc giải phẫu; theo thời gian, chuyển động ngã có hình dạng đặc trưng (hông hạ nhanh, thân nghiêng về phương ngang). Hai họ mô hình học sâu tự nhiên cho bài toán này là \textbf{mạng nơ-ron đồ thị} (GNN) cho chiều không gian và các \textbf{mô hình chuỗi} (RNN/LSTM, tích chập thời gian, Transformer) cho chiều thời gian.
+
+\subsection{Phát biểu bài toán}
+
+\textbf{Đầu vào:} luồng video RGB từ một camera cố định, quan sát một người trong nhà.
+
+\textbf{Đầu ra:} các \emph{cảnh báo ngã} rời rạc theo thời gian. Hệ thống chạy \textbf{trực tuyến và nhân quả}: tại thời điểm $t$ chỉ được dùng các khung hình $\le t$, giống như khi vận hành thật.
+
+\textbf{Yêu cầu:} phát hiện được càng nhiều lần ngã càng tốt (recall theo sự kiện cao), với số cảnh báo giả mỗi giờ sinh hoạt bình thường thấp (mục tiêu $\le 1$ cảnh báo giả/giờ trên tập kiểm định), và độ trễ nhỏ (dưới 1–2 giây).
+
+Hệ thống của nhóm gồm các bước: ước lượng tư thế 2D bằng YOLO-Pose, chuẩn hóa và trích đặc trưng, mô hình học sâu cho xác suất ngã mỗi 0,2 giây trên cửa sổ 2 giây quá khứ, và bộ hậu xử lý biến chuỗi xác suất thành cảnh báo (chi tiết ở Chương~\ref{sec:thietke}).
+
+\subsection{Câu hỏi nghiên cứu}
+
+Trọng tâm của bài tập lớn là so sánh hai cách mô hình hóa chiều thời gian trên cùng một bộ trích đặc trưng không gian dạng đồ thị có hướng (DGNN \cite{shi2019dgnn}):
+
+\hopy{Câu hỏi chính}{Giữ nguyên bộ trích đặc trưng DGNN theo từng khung, thay mô-đun thời gian \textbf{LSTM} \cite{hochreiter1997lstm} bằng \textbf{Transformer encoder} có mặt nạ nhân quả \cite{vaswani2017attention}, thì chất lượng phát hiện ngã có tốt hơn không, trong miền dữ liệu huấn luyện và ở các môi trường mới?}
+
+Ý tưởng ghép DGNN với LSTM lấy từ bài của Cho và cộng sự \cite{cho2025anticipatory}, dùng DGNN cho không gian và LSTM cho thời gian để dự đoán ngã sớm. Transformer là ứng viên thay thế tự nhiên vì cơ chế attention cho phép mỗi bước thời gian nhìn trực tiếp mọi bước trước đó, thay vì truyền thông tin tuần tự qua trạng thái ẩn như LSTM. Câu hỏi là lợi thế lý thuyết đó có thành lợi ích đo được trên cửa sổ ngắn 30 khung hay không.
+
+Ngoài câu hỏi chính, báo cáo trả lời thêm hai câu hỏi phụ để đặt kết quả vào bối cảnh: (1) hai biến thể DGNN đứng ở đâu so với các mô hình tham chiếu (luật thủ công, TCN nhân quả, ST-GCN nhân quả) được huấn luyện lại trong cùng điều kiện; (2) Transformer học được gì, thông qua phân tích trọng số attention.
+
+\subsection{Mục tiêu đo được và tiêu chí chốt trước}
+
+Để tránh chọn cách diễn giải sau khi đã thấy số liệu, tiêu chí thành công của so sánh được \textbf{ghi ra trước khi huấn luyện} (tài liệu \texttt{docs/improvement\_dgnn\_transformer.md} của dự án). DGNN+Transformer được coi là tốt hơn DGNN+LSTM nếu, tính trung bình qua các seed:
+
+\begin{enumerate}[label=(T\arabic*)]
+  \item Trên tập test cùng miền (góc camera d04): recall theo sự kiện không thấp hơn quá 0,01 \textbf{và} PR-AUC cửa sổ không giảm;
+  \item Trên tập ngoài miền (quay tại nhà): PR-AUC cửa sổ tăng ít nhất 0,02, \textbf{hoặc} recall tăng ít nhất 0,03 mà số cảnh báo giả mỗi giờ không tăng.
+\end{enumerate}
+Chênh lệch nhỏ hơn độ lệch chuẩn giữa các seed được ghi là \emph{không kết luận được}. Báo cáo bổ sung khoảng tin cậy bootstrap theo người để lượng hóa mức dao động do chọn dữ liệu kiểm tra (Mục~\ref{sec:ketqua}).
+
+\subsection{Đóng góp của bài tập lớn}
+
+\begin{itemize}
+  \item Xây dựng pipeline phát hiện ngã nhân quả hoàn chỉnh từ video tới cảnh báo, kèm giao thức đánh giá theo sự kiện trên video chưa cắt (recall, cảnh báo giả/giờ, độ trễ) thay vì độ chính xác từng khung.
+  \item Cài đặt mạng DGNN theo từng khung trên đồ thị xương có hướng COCO-17 và hai mô-đun thời gian (LSTM, Transformer nhân quả) với số tham số gần bằng nhau (\NumParamsLSTM{} và \NumParamsTF{}).
+  \item Huấn luyện lại toàn bộ trên GPU RTX 3060 với \NumSeedsEseven{} seed mỗi biến thể, đánh giá trên một tập cùng miền và ba tập ngoài miền (SAFER tại nhà, Le2i, URFD), cùng các mô hình tham chiếu.
+  \item Phân tích bổ sung: khoảng tin cậy bootstrap theo người cho chênh lệch giữa hai biến thể, so sánh ở cùng mức cảnh báo giả và độ nhạy của kết luận theo giao thức chọn ngưỡng và số seed, đường học, bản đồ attention và tốc độ suy luận.
+  \item Web app minh họa chạy được trên video và camera (Mục~\ref{sec:webapp}).
+\end{itemize}
+
+\subsection{Bố cục báo cáo}
+
+Chương~\ref{sec:phantich} phân tích bài toán, dữ liệu và cách đánh giá. Chương~\ref{sec:lythuyet} trình bày cơ sở lý thuyết của DGNN, LSTM, Transformer và các thành phần liên quan. Chương~\ref{sec:thietke} mô tả thiết kế và cài đặt hệ thống. Chương~\ref{sec:ketqua} trình bày kết quả và thảo luận. Chương~\ref{sec:ketluan} kết luận và nêu hướng phát triển. Phụ lục ghi cách tái lập kết quả, siêu tham số, kết quả từng seed và phân công.

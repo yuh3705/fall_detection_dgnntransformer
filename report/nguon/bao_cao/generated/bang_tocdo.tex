@@ -1,0 +1,8 @@
+\begin{tabular}{@{}lrrrrcc@{}}\toprule
+Mô hình & Tham số & CPU 1 luồng (ms) & GPU (ms) & GPU cửa sổ/s & Epoch tốt nhất / đã chạy & Giây/epoch$^{*}$ \\\midrule
+Luật thủ công & 0 & 0,01 & – & – & – & – \\
+TCN & 102.273 & 0,95 & 0,96 & 207.250 & 17,7 / 25,7 & 12 \\
+ST-GCN & 158.218 & 2,16 & 1,05 & 18.668 & 20,0 / 28,0 & 89 \\
+DGNN + LSTM & 104.321 & 1,33 & 1,57 & 16.172 & 22,6 / 30,6 & 62 \\
+DGNN + Transformer & 106.753 & 1,50 & 2,10 & 15.084 & 21,4 / 29,4 & 64 \\
+\bottomrule\end{tabular}

@@ -63,13 +63,13 @@ class CameraReader(threading.Thread):
         self.cond = threading.Condition()
         self.frame, self.t, self.seq, self.ok = None, 0.0, 0, True
         self.times = deque(maxlen=60)
-        self._stop = threading.Event()
+        self._stop_evt = threading.Event()
 
     def stop(self) -> None:
-        self._stop.set()
+        self._stop_evt.set()
 
     def run(self) -> None:
-        while not self._stop.is_set():
+        while not self._stop_evt.is_set():
             ret, f = self.cap.read()
             tt = time.monotonic()
             if not ret:
@@ -87,7 +87,7 @@ class CameraReader(threading.Thread):
         """Chờ khung mới hơn last_seq; trả (seq, frame, t) hoặc None nếu mất tín hiệu."""
         with self.cond:
             end = time.monotonic() + timeout
-            while self.seq == last_seq and self.ok and not self._stop.is_set():
+            while self.seq == last_seq and self.ok and not self._stop_evt.is_set():
                 left = end - time.monotonic()
                 if left <= 0:
                     return None
@@ -118,7 +118,7 @@ class LiveSession(threading.Thread):
         self.kind = "file" if self.is_file else "camera"
         self.log_path = Path(log_path) if log_path else None
 
-        self._stop = threading.Event()
+        self._stop_evt = threading.Event()
         self._pause = threading.Event()
         self._lock = threading.Lock()
         self.state, self.error = "starting", ""
@@ -141,7 +141,7 @@ class LiveSession(threading.Thread):
 
     # ---- điều khiển từ server ----
     def stop(self) -> None:
-        self._stop.set()
+        self._stop_evt.set()
         self._pause.clear()
 
     def set_paused(self, paused: bool) -> None:
@@ -277,7 +277,7 @@ class LiveSession(threading.Thread):
         with self._lock:
             self.state = "running"
 
-        while not self._stop.is_set():
+        while not self._stop_evt.is_set():
             seek = self._take_seek()
             if seek is not None:
                 target = seek if self.duration is None else min(seek, max(0.0, self.duration - 0.1))
@@ -300,7 +300,7 @@ class LiveSession(threading.Thread):
                 with self._lock:
                     self.state = "paused"
                 p0 = time.monotonic()
-                while self._pause.is_set() and not self._stop.is_set() and not self._has_seek():
+                while self._pause.is_set() and not self._stop_evt.is_set() and not self._has_seek():
                     time.sleep(0.03)
                 paused_total += time.monotonic() - p0
                 with self._lock:
@@ -311,7 +311,7 @@ class LiveSession(threading.Thread):
                 got = reader.latest(last_seq)
                 self.ms_read.append((time.monotonic() - r0) * 1000)  # thời gian chờ camera đưa khung mới
                 if got is None:
-                    if self._stop.is_set():
+                    if self._stop_evt.is_set():
                         break
                     raise IOError("Mất tín hiệu camera")
                 last_seq, frame, t_frame = got
@@ -323,7 +323,7 @@ class LiveSession(threading.Thread):
                 if not ret:
                     with self._lock:  # hết video: giữ phiên để tua lại
                         self.state = "ended"
-                    while not self._stop.is_set() and not self._has_seek():
+                    while not self._stop_evt.is_set() and not self._has_seek():
                         time.sleep(0.05)
                     continue
                 tic = time.monotonic()

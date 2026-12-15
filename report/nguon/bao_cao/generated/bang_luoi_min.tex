@@ -1,0 +1,6 @@
+\begin{tabular}{@{}lcL{3.6cm}cc@{}}\toprule
+Mô hình & Đạt FA/h $\le 1$ trên val & Ngưỡng chọn (từng seed) & d04: recall / số FA & Tại nhà: recall / FA/h \\\midrule
+TCN & 3/3 & 0,9843, 0,9810, 0,9967 & 0,913 $\pm$ 0,035 / 1,3 & 0,472 $\pm$ 0,018 / 9,2 \\
+DGNN + LSTM & 5/5 & 0,9894, 0,9960, 0,9973, 0,9951, 0,9951 & 0,885 $\pm$ 0,033 / 2,8 & 0,457 $\pm$ 0,039 / 15,1 \\
+DGNN + Transformer & 5/5 & 0,9940, 0,9720, 0,9928, 0,9960, 0,9981 & 0,882 $\pm$ 0,019 / 3,2 & 0,467 $\pm$ 0,048 / 12,8 \\
+\bottomrule\end{tabular}

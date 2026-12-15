@@ -1,0 +1,77 @@
+/* Theme HUST cho slide 1280x720 (nền Beamer HUST: băng navy + đường đỏ, logo chân trang).
+   Cỡ chữ theo px: thân 28, bảng 25/24, callout 26, chú nguồn 20; --s là hệ số phóng riêng từng slide do fit_up.py ghi. */
+.mdeck-slide{--text:#1b2433;--muted:#566074;--panel:#fff;--border:#d5dae6;--code:#eef2fa;--hred:#ce1628;--hnavy:#003366;
+  color:var(--text);background-color:#fff;background-size:100% 100%;background-repeat:no-repeat;padding:98px 60px 70px}
+.mdeck-slide.active{justify-content:flex-start}
+.mdeck-slide>*{flex-shrink:0}                     /* bắt buộc: nếu không phần tử bị bóp lại và không đo được tràn */
+.mdeck-slide.th0{background-image:url(../assets/content-full.png)}
+.mdeck-slide.th0 h2{position:absolute;left:60px;right:60px;top:0;height:68px;margin:0;display:flex;align-items:center;color:#fff;font-size:38px;line-height:1.1;white-space:nowrap}
+.mdeck-slide .snum{position:absolute;right:28px;bottom:10px;font-size:22px;font-weight:800;color:var(--hnavy)}
+.mdeck-slide .ssect{position:absolute;right:140px;bottom:11px;font-size:20px;color:var(--muted)}
+.mdeck-slide.cover{background-image:url(../assets/title.png);padding:150px 560px 70px 70px;align-items:flex-start}
+.mdeck-slide.cover h2{font-size:46px;line-height:1.15}
+.mdeck-slide.cover p,.mdeck-slide.cover div{font-size:24px}
+.mdeck-slide.endcard{background-image:url(../assets/end-empty.png);padding:150px 60px 70px 540px;align-items:flex-start}
+.mdeck-slide.endcard h2{font-size:44px}.mdeck-slide.endcard p,.mdeck-slide.endcard div{font-size:26px}
+.mdeck-slide b,.mdeck-slide strong{color:var(--hred)}
+.mdeck-slide p,.mdeck-slide li{font-size:calc(28px*var(--s,1));line-height:1.34;margin:6px 0}
+.mdeck-slide li{margin:calc(9px*var(--s,1)) 0}
+.mdeck-slide ul,.mdeck-slide ol{padding-left:36px;margin:8px 0}
+.mdeck-slide li::marker{color:var(--hred);font-weight:800}
+.mdeck-slide p.src{font-size:20px;color:var(--muted);margin:8px 0 0;line-height:1.25}
+.mdeck-slide sub,.mdeck-slide sup{font-size:20px}
+.mdeck-slide table{font-size:calc(25px*var(--s,1));border-radius:10px;overflow:hidden;width:100%;margin:6px 0 4px}
+.mdeck-slide table.dense{font-size:calc(24px*var(--s,1))}
+.mdeck-slide table.refs{font-size:calc(22px*var(--s,1))}
+.mdeck-slide th{background:var(--hnavy);color:#fff;font-weight:700;border-color:var(--hnavy)}
+.mdeck-slide tr:nth-child(even) td{background:#eef3fb}
+.mdeck-slide td,.mdeck-slide th{padding:calc(9px*var(--s,1)) calc(14px*var(--s,1));vertical-align:middle;line-height:1.25}
+.mdeck-slide .callout{border-width:0 0 0 8px;border-style:solid;border-radius:10px;padding:10px 20px;margin:calc(14px*var(--s,1)) 0 6px;box-shadow:0 2px 6px rgba(0,30,80,.10);font-size:calc(26px*var(--s,1));line-height:1.3}
+.mdeck-slide .callout .lbl{font-size:calc(22px*var(--s,1));font-weight:800;letter-spacing:.03em;margin-bottom:2px}
+.mdeck-slide .callout.info{background:#e8f0fb;border-color:var(--hnavy)}.mdeck-slide .callout.info .lbl{color:var(--hnavy)}
+.mdeck-slide .callout.good{background:#e6f5ec;border-color:#1f9d55}.mdeck-slide .callout.good .lbl{color:#13763e}
+.mdeck-slide .callout.warn{background:#fff3dc;border-color:#e08a00}.mdeck-slide .callout.warn .lbl{color:#a85f00}
+.mdeck-slide .kicker{font-size:22px;font-weight:800;color:var(--hred);text-transform:uppercase;letter-spacing:.05em}
+.mdeck-slide pre.code{font-family:ui-monospace,Menlo,monospace;font-size:calc(22px*var(--s,1));line-height:1.3;background:var(--code);border-radius:10px;padding:12px 16px;margin:8px 0;overflow:hidden;white-space:pre}
+.mdeck-slide img.chart{display:block;margin:2px auto;border-radius:8px}
+
+/* Bố cục theo dàn ý báo cáo (bo_cuc_bao_ve.py): dòng dẫn dưới tiêu đề, mục lục, slide mở chương, liên kết */
+.mdeck-slide p.lead{font-size:27px;font-weight:700;color:var(--hnavy);line-height:1.22;margin:0 0 12px;padding-left:14px;border-left:6px solid var(--hred)}
+.mdeck-slide a.go{color:inherit;text-decoration:none;cursor:pointer}
+.mdeck-slide a.go:hover{text-decoration:underline}
+.mdeck-slide a.ssect{cursor:pointer;text-decoration:none}
+.mdeck-slide ol.agenda,.mdeck-slide ul.agenda{list-style:none;padding:0;margin:4px 0;counter-reset:none}
+.mdeck-slide .agenda>li{font-size:29px;font-weight:700;color:var(--hnavy);margin:0 0 11px;padding:6px 16px;border-left:6px solid var(--hred);background:#eef3fb;border-radius:0 10px 10px 0}
+.mdeck-slide .agenda>li b{color:var(--hred)}
+.mdeck-slide .agenda .rng{float:right;font-size:22px;font-weight:400;color:var(--muted);margin-top:6px}
+.mdeck-slide .agenda .sub{font-size:23px;font-weight:400;color:var(--text);margin-top:2px}
+.mdeck-slide .agenda.pl>li{font-size:29px;margin-bottom:16px;padding:10px 16px}
+.mdeck-slide .agenda.pl .sub{font-size:25px;line-height:1.5}
+.mdeck-slide .agenda.pl .sub a.go{color:var(--hnavy)}
+.mdeck-slide.divider{background-image:url(../assets/section.png);padding:0;align-items:center;justify-content:center}
+.mdeck-slide.divider .dv{background:rgba(0,51,102,.9);border-radius:18px;padding:34px 48px;max-width:860px;color:#fff;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.mdeck-slide.divider .kicker{color:#ff9aa5;font-size:26px}
+.mdeck-slide.divider h2{color:#fff;font-size:44px;line-height:1.15;margin:6px 0 16px}
+.mdeck-slide.divider ul{list-style:none;padding:0;margin:0 0 14px}
+.mdeck-slide.divider li{font-size:28px;margin:6px 0;color:#fff}
+.mdeck-slide.divider li::before{content:"▸ ";color:#ff9aa5}
+.mdeck-slide.divider p.who{font-size:24px;color:#d6e2f3;margin:8px 0 0}
+.mdeck-slide.divider .snum{color:#fff}.mdeck-slide.divider .ssect{color:#d6e2f3}
+.mdeck-slide ul.reflist{list-style:none;padding:0;margin:0}
+.mdeck-slide ul.reflist li{font-size:20px;line-height:1.25;margin:0 0 7px;padding-left:46px;text-indent:-46px}
+.mdeck-slide ul.reflist .rn{display:inline-block;width:46px;text-indent:0;color:var(--hred);font-weight:700}
+/* slide bảo vệ: ô số lớn (KPI) và sơ đồ đầu vào, đầu ra */
+.kpis{display:grid;gap:10px;margin:2px 0 10px}
+.kpi{background:#f3f6fb;border-left:5px solid #ce1628;border-radius:8px;padding:6px 12px}
+.kpi b{display:block;font-size:calc(27px*var(--s,1));color:#ce1628;line-height:1.15}
+.kpi span{display:block;font-size:calc(20px*var(--s,1));color:#3a4556;line-height:1.25}
+.io{display:grid;grid-template-columns:1fr 190px 1.1fr;gap:14px;align-items:center;margin:2px 0 10px}
+.iob{background:#f3f6fb;border-radius:10px;padding:8px 14px;border-top:4px solid #003366}
+.iob .h{font-weight:700;color:#003366;font-size:calc(20px*var(--s,1));margin-bottom:4px}
+.iob p{margin:3px 0;font-size:calc(20px*var(--s,1));line-height:1.3}
+.iob img{display:block}
+.iorow{display:flex;align-items:center;gap:8px;margin:3px 0;font-size:calc(20px*var(--s,1));font-weight:700}
+.iorow span{width:52px}
+.iomid{display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:center}
+.iomid .chip{border-radius:8px;padding:4px 8px;color:#fff;font-weight:700;font-size:calc(20px*var(--s,1))}
+.iomid .ar{font-size:calc(20px*var(--s,1));color:#5b6576}

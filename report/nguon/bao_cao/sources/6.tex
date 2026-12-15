@@ -1,0 +1,35 @@
+\subsection{Kết luận}
+
+Bài tập lớn xây dựng một hệ thống phát hiện té ngã nhân quả từ chuỗi khung xương 2D, chạy được trực tuyến từ video tới cảnh báo, và dùng nó để trả lời câu hỏi: \emph{trên cùng một bộ trích đặc trưng DGNN, thay LSTM bằng Transformer nhân quả có làm phát hiện ngã tốt hơn không}. Các kết luận chính:
+
+\begin{enumerate}
+  \item \textbf{Không có bằng chứng Transformer tốt hơn LSTM.} Theo tiêu chí chốt trước, tiêu chí trong miền \so{tieuchi-t1} và tiêu chí ngoài miền \so{tieuchi-t2}. Trong miền, hai biến thể tương đương: PR-AUC trên test d04 là \so{lstm-d04-prauc} và \so{tf-d04-prauc}; ở cùng mức cảnh báo giả, recall là \so{match-lstm-d04} và \so{match-tf-d04}.
+  \item \textbf{Ngoài miền có dấu hiệu nghiêng về Transformer, nhưng chưa chắc chắn.} Tại nhà, Transformer có PR-AUC cao hơn (\so{tf-home-prauc-m} so với \so{lstm-home-prauc-m}), recall cao hơn và ít cảnh báo giả hơn; trên Le2i, PR-AUC cũng cao hơn. Chênh lệch chưa vượt dao động giữa các seed và đảo chiều trên URFD.
+  \item \textbf{Kết luận ở ngưỡng khóa nhạy với giao thức chọn ngưỡng và số seed.} Với ba seed, recall d04 của Transformer thấp hơn LSTM một khoảng vượt dao động seed; thêm hai seed, hoặc chọn ngưỡng trên lưới mịn, thì chênh lệch biến mất. Cả hai mô hình đều cho xác suất quá tự tin nên ngưỡng phải đẩy sát 1.
+  \item \textbf{Transformer dễ diễn giải hơn.} Trọng số attention cho thấy khi gặp cú ngã, token cuối chuyển sự chú ý về các khung cũ, tức tư thế trước khi ngã (nhìn lùi trung bình \so{att-back-fall-l2}~giây so với \so{att-back-adl-l2}~giây ở ADL). Mô hình học đúng định nghĩa ngã là sự \emph{thay đổi} nhanh của tư thế.
+  \item \textbf{Học sâu vượt xa luật thủ công} (PR-AUC d04 khoảng 0,97 so với \so{rule-d04-prauc-m}), còn hai biến thể DGNN \textbf{không tốt hơn rõ rệt so với TCN}: TCN nhỉnh hơn trong miền, tương đương ở tập tại nhà và Le2i, và xử lý theo lô nhanh hơn hơn 10 lần.
+  \item \textbf{Khoảng cách miền là vấn đề lớn nhất}: PR-AUC giảm từ khoảng 0,97 xuống khoảng 0,53–0,60 trên tập quay tại nhà với mọi mô hình; nguồn cảnh báo giả chính là các ADL có hông hạ nhanh như ngồi phịch xuống ghế.
+  \item Chạy lại trên máy khác, PR-AUC lệch không quá \so{goc-maxd-main} (\so{goc-maxd-urfd} trên URFD) so với lần chạy trước, và với đủ 5 seed thì cho cùng kết luận; toàn bộ số liệu trong báo cáo sinh tự động từ kết quả chạy.
+\end{enumerate}
+
+\subsection{Hạn chế}
+
+\begin{itemize}
+  \item Dữ liệu là ngã \emph{mô phỏng} của người trưởng thành; kết quả chưa đủ để khẳng định hiệu quả với ngã thật ở người cao tuổi. Hệ thống là bản thử nghiệm khái niệm, không phải thiết bị y tế.
+  \item Siêu tham số cố định, không dò lưới; có thể một trong hai biến thể sẽ tốt hơn nếu được tinh chỉnh riêng.
+  \item Tập val chỉ có 5 người nên ngưỡng chọn dao động giữa các seed; test d04 chỉ có 1,14 giờ ADL nên mỗi cảnh báo giả tương đương 0,88 cảnh báo/giờ.
+  \item Số seed còn ít: \so{n-seeds} seed cho E7 đủ để thấy hai biến thể tương đương trong miền nhưng chưa đủ để kết luận về chênh lệch ngoài miền; TCN và ST-GCN chỉ có 3 seed.
+  \item DGNN là bản tự cài đặt theo mô tả của bài gốc, không phải mã nguồn gốc (bài gốc không công bố mã).
+  \item Pose của tập huấn luyện (có sẵn trong SAFER) khác pose của demo và của Le2i, URFD (YOLO26n-Pose); khi người nằm ngang hoặc bị che, bộ ước lượng tư thế có thể mất người đúng lúc ngã.
+\end{itemize}
+
+\subsection{Hướng phát triển}
+
+\begin{itemize}
+  \item \textbf{Hiệu chỉnh xác suất} (temperature scaling trên val) và chọn ngưỡng trên lưới mịn, để ngưỡng ổn định hơn và so sánh mô hình công bằng hơn.
+  \item \textbf{Kiểm chứng dấu hiệu ngoài miền}: thêm seed và thêm tập ngoài miền (nhiều người, nhiều góc quay hơn) để xem Transformer có thật sự tổng quát hóa tốt hơn LSTM hay không.
+  \item \textbf{Cửa sổ dài hơn và dự đoán sớm}: với chuỗi dài, lợi thế nối xa của attention có thể rõ hơn; cũng là hướng của bài DGNN + LSTM gốc (dự đoán ngã 0–500~ms trước).
+  \item \textbf{Giảm khoảng cách miền}: tăng cường dữ liệu theo góc nhìn, tiền huấn luyện tự giám sát trên khung xương, hoặc chưng cất tri thức từ ensemble.
+  \item \textbf{Bền với mất pose}: cảnh báo phụ khi mất người ngay sau khi hông hạ nhanh.
+  \item \textbf{Đánh giá với người thật trước webcam}, đo số cảnh báo giả trên các ADL khó (ngồi phịch xuống, cúi nhặt đồ, nằm xuống sofa).
+\end{itemize}

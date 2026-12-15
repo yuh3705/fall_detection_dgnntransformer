@@ -7,7 +7,8 @@ __pycache__/
 .env
 
 # Dữ liệu: không commit (dung lượng lớn, giấy phép dataset)
-data/
+# chỉ bỏ thư mục dữ liệu ở gốc; không bỏ src/falldet/data/ (trước đây dòng "data/" làm mất module này)
+/data/
 *.mp4
 *.avi
 *.pkl
